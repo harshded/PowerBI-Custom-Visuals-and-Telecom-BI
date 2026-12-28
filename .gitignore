@@ -1,0 +1,23 @@
+# Dependencies & build outputs
+node_modules/
+.tmp/
+dist/
+*.pbiviz
+webpack.statistics.*.html
+
+# Power BI binaries (keep client data & embedded-email demos out of Git)
+*.pbix
+
+# Secrets, keys, and local configs
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Archives & OS / Office temp files
+*.zip
+.DS_Store
+Thumbs.db
+~$*.docx
+~$*.xlsx

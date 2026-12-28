@@ -1,0 +1,301 @@
+.slicer-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    border: none !important;
+    outline: none !important;
+    position: relative;
+    overflow: visible; // Allow dropdown to be visible
+}
+
+// Dropdown specific styles
+.dropdown-button {
+    position: relative;
+    z-index: 1;
+    border: 1px solid #ccc !important;
+    width: 100%;
+    
+    &:hover {
+        border-color: #999 !important;
+    }
+    
+    &:focus {
+        border-color: #0078d4 !important;
+        outline: none;
+    }
+}
+
+.dropdown-list {
+    position: absolute !important;
+    z-index: 999 !important;
+    border: 1px solid #ccc !important;
+    background: white !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    overflow-x: hidden !important;
+}
+
+.dropdown-item {
+    box-sizing: border-box;
+    border: none !important;
+    
+    &:hover {
+        background-color: #f5f5f5 !important;
+    }
+    
+    &.select-all-item:hover {
+        background-color: #e3f2fd !important;
+    }
+}
+
+.slicer-header {
+    flex-shrink: 0;
+    border: none !important;
+}
+
+.slicer-header-title {
+    padding: 8px;
+    font-weight: bold;
+    border: none !important;
+}
+
+.slicer-search-container {
+    padding: 4px 8px;
+    border: none !important;
+}
+
+.slicer-search-input {
+    width: 100%;
+    padding: 4px;
+    border: none;
+    border-radius: 2px;
+    font-size: 12px;
+    background-color: transparent;
+}
+
+.slicer-clear-button {
+    padding: 4px 8px;
+    margin: 4px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    background-color: #f5f5f5;
+    font-size: 12px;
+    
+    &:hover {
+        background-color: #e0e0e0;
+    }
+}
+
+.slicer-values {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.slicer-value-item {
+    padding: 4px 8px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: none;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+        background-color: #f0f0f0 !important;
+    }
+    
+    &.selected {
+        background-color: #e6f3ff;
+        color: #0078d4;
+        font-weight: 500;
+    }
+}
+
+.slicer-dropdown {
+    width: 100%;
+    padding: 4px;
+    border: none;
+    border-radius: 2px;
+    font-size: 12px;
+    background-color: transparent;
+    
+    &:focus {
+        outline: none;
+        border-color: transparent;
+    }
+}
+
+.slicer-tile {
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    text-align: center;
+    cursor: pointer;
+    background-color: #f9f9f9;
+    transition: all 0.2s ease;
+    
+    &:hover {
+        background-color: #f0f0f0;
+    }
+    
+    &.selected {
+        background-color: #e6f3ff;
+        color: #0078d4;
+        font-weight: bold;
+        border-color: transparent;
+    }
+}
+
+.slicer-range-container {
+    padding: 8px;
+    
+    label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+}
+
+.slicer-range-select {
+    width: 100%;
+    padding: 4px;
+    border: none;
+    border-radius: 2px;
+    font-size: 12px;
+    background-color: transparent;
+    
+    &:focus {
+        outline: none;
+        border-color: transparent;
+    }
+}
+
+.slicer-container.horizontal {
+    flex-direction: row;
+    
+    .slicer-values {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        
+        .slicer-value-item {
+            white-space: nowrap;
+            border-right: none;
+            border-bottom: none;
+            min-width: 60px;
+        }
+    }
+}
+
+.slicer-container.vertical {
+    flex-direction: column;
+    
+    .slicer-values {
+        display: flex;
+        flex-direction: column;
+        
+        .slicer-value-item {
+            border-bottom: none;
+        }
+    }
+}
+
+// Grid layout for tiles
+.slicer-values.tile-style {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 4px;
+    padding: 4px;
+}
+
+// Responsive behavior
+@media (max-width: 300px) {
+    .slicer-container.horizontal {
+        flex-direction: column;
+        
+        .slicer-values {
+            flex-direction: column;
+            
+            .slicer-value-item {
+                border-right: none;
+                border-bottom: none;
+            }
+        }
+    }
+}
+
+.date-range-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    background-color: #fff;
+    border: none !important;
+    
+    input[type="date"] {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 6px 8px;
+        font-size: 12px;
+        width: 120px;
+        background-color: #fff;
+        
+        &:focus {
+            outline: none;
+            border-color: #0078d4;
+            box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.2);
+        }
+        
+        &:hover {
+            border-color: #666;
+        }
+    }
+    
+    .slider-container {
+        position: relative;
+        height: 20px;
+        background-color: #f0f0f0;
+        border-radius: 10px;
+        margin: 8px 0;
+        
+        .slider-track {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: #ddd;
+            transform: translateY(-50%);
+            border-radius: 2px;
+        }
+        
+        .slider-handle {
+            position: absolute;
+            top: 50%;
+            width: 16px;
+            height: 16px;
+            background-color: #0078d4;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            
+            &:hover {
+                background-color: #106ebe;
+            }
+        }
+    }
+}
+
+.slicer-range-container {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}

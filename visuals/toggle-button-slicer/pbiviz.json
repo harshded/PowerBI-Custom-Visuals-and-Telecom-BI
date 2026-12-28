@@ -1,0 +1,28 @@
+{
+  "visual": {
+    "name": "toggleButtonSlicer",
+    "displayName": "Toggle Button Slicer",
+    "guid": "toggleButton27BB08CF35E39449EB156AFAE92B83FD9",
+    "visualClassName": "Visual",
+    "version": "1.0.0.0",
+    "description": "Dynamic 2-Way and 3-Way Toggle Slicer for Power BI supporting ON, OFF, and ALL DATA states, custom display text, flexible shapes, and cross-page filter context.",
+    "supportUrl": "https://github.com/harshded/powerbi-custom-visuals-and-telecom-bi",
+    "gitHubUrl": "https://github.com/harshded/powerbi-custom-visuals-and-telecom-bi"
+  },
+  "apiVersion": "5.3.0",
+  "author": {
+    "name": "Harshad Malgonde",
+    "email": ""
+  },
+  "assets": {
+    "icon": "assets/icon.png"
+  },
+  "externalJS": [],
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "dependencies": null,
+  "stringResources": [
+    "stringResources/en-US/resources.resjson"
+  ],
+  "version": "1.0.0.0"
+}

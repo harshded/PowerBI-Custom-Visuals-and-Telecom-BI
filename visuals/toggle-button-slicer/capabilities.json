@@ -1,0 +1,155 @@
+{
+    "dataRoles": [
+        {
+            "displayName": "Fields",
+            "name": "fields",
+            "kind": "GroupingOrMeasure",
+            "description": "Add any field type here for filtering"
+        }
+    ],
+    "supportsSynchronizingFilterState": true,
+    "supportsKeyboardFocus": true,
+    "supportsLandingPage": true,
+    "supportsEmptyDataView": true,
+    "supportsHighlight": true,
+    "privileges": [],
+    
+"objects": {
+        "toggleSlicer": {
+            "properties": {
+                "toggleMode": {
+                    "type": {
+                        "enumeration": [
+                            {
+                                "displayName": "2-Way (On/Off)",
+                                "value": "2way"
+                            },
+                            {
+                                "displayName": "3-Way (On/Middle/Off)",
+                                "value": "3way"
+                            }
+                        ]
+                    }
+                },
+                "showToggle": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showLabel": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "toggleLabel": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "showStatusText": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "filterValue": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "offStateFilterValue": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "offStateBackgroundColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "activeStateBackgroundColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "middleStateBackgroundColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        
+        "toggleAppearance": {
+            "properties": {
+                "activeColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "inactiveColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "middleColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "toggleShape": {
+                    "type": {
+                        "enumeration": [
+                            { "displayName": "Rectangle", "value": "rectangle" },
+                            { "displayName": "Rounded Rectangle", "value": "rounded-rectangle" },
+                            { "displayName": "Pill", "value": "pill" }
+                        ]
+                    }
+                },
+                "toggleWidth": { "type": { "numeric": true } },
+                "toggleHeight": { "type": { "numeric": true } },
+                "sliderSize": { "type": { "numeric": true } }
+            }
+        },
+        
+        
+        "general": {
+            "properties": {
+                "responsive": { "type": { "bool": true } },
+                "keepLayerOrder": { "type": { "bool": true } },
+                "filter": {
+                    "type": {
+                        "filter": true
+                    }
+                }
+            }
+        },
+        "statusText": {
+            "properties": {
+                "onStateDisplayText": { "type": { "text": true } },
+                "offStateDisplayText": { "type": { "text": true } },
+                "middleStateDisplayText": { "type": { "text": true } },
+                "statusTextFontSize": { "type": { "numeric": true } },
+                "statusTextFontColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "statusTextFontBold": { "type": { "bool": true } },
+                "statusTextBorderRadius": { "type": { "numeric": true } }
+            }
+        },
+        "persistedState": {
+            "properties": {
+                "state": { "type": { "text": true } }
+            }
+        }
+    },
+    "dataViewMappings": [
+        {
+            "categorical": {
+                "categories": {
+                    "for": { "in": "fields" }
+                },
+                "values": {
+                    "for": { "in": "fields" }
+                }
+            }
+        }
+    ]
+}

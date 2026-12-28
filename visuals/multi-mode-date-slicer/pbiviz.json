@@ -1,0 +1,25 @@
+{
+  "visual": {
+    "name": "dateSlicer",
+    "displayName": "Multi-Mode Date Slicer",
+    "guid": "dateSlicer7B371159130141489D2C393BA66742FB",
+    "visualClassName": "Visual",
+    "version": "1.0.0.0",
+    "description": "A custom multi-mode slicer visual for Power BI supporting arbitrary field types including calculated columns and measures.",
+    "supportUrl": "https://github.com/harshded/powerbi-custom-visuals-and-telecom-bi",
+    "gitHubUrl": "https://github.com/harshded/powerbi-custom-visuals-and-telecom-bi",
+    "apiVersion": "5.7.0"
+  },
+  "author": {
+    "name": "Harshad Malgonde",
+    "email": ""
+  },
+  "assets": {
+    "icon": "assets/icon.png"
+  },
+  "externalJS": [],
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "dependencies": null,
+  "stringResources": []
+}

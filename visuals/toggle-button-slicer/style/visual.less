@@ -1,0 +1,114 @@
+/* General Styles */
+.visual-container {
+    padding: 5px;
+   // padding-left: 30px;
+    box-sizing: border-box;
+    width: 100%;
+    height: 50%;
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    //justify-content: center;
+}
+
+.toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.toggle-label {
+    font-size: 14px;
+    font-weight: 600;
+   // color: #333;
+    white-space: nowrap;
+}
+
+/* Base Toggle Switch Style */
+.toggle-switch {
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    &:focus {
+        outline: 2px solid #605e5c;
+        outline-offset: 2px;
+    }
+}
+
+.toggle-slider {
+    
+    position: absolute;
+    top: 50%; // Vertically center
+    transform: translateY(-50%); // Adjust for its own height
+    background-color: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); // Animate the 'left' property
+    box-sizing: border-box;
+}
+
+/* State-based background colors and slider positions */
+
+// OFF State (Left Position)
+.toggle-switch.state-off {
+    background-color: var(--off-state-color, #f44336);
+    .toggle-slider {
+        transform: translateY(-50%) translateX(var(--off-translateX, 2px));
+    }
+}
+
+// MIDDLE State (Center Position)
+.toggle-switch.state-middle {
+    background-color: var(--middle-state-color, #ccc);
+    .toggle-slider {
+        transform: translateY(-50%) translateX(var(--middle-translateX, 50%));
+    }
+}
+
+// ON State (Right Position)
+.toggle-switch.state-on {
+    background-color: var(--on-state-color, #4CAF50);
+    .toggle-slider {
+        transform: translateY(-50%) translateX(var(--on-translateX, calc(100% - 30px)));
+    }
+}
+
+
+/* Shape Variations */
+.toggle-switch.shape-rectangle {
+    border-radius: 4px;
+    .toggle-slider { border-radius: 2px; }
+}
+
+.toggle-switch.shape-rounded-rectangle {
+    border-radius: 12px;
+    .toggle-slider { border-radius: 10px; }
+}
+
+.toggle-switch.shape-pill {
+    border-radius: 50px; // High value for pill shape
+    .toggle-slider { border-radius: 70%; }
+}
+
+/* Status Indicator */
+.status-indicator {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+/* Slicer Header */
+.slicer-header {
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #eee;
+}
