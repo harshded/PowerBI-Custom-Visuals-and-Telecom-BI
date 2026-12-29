@@ -10,6 +10,9 @@
 
 ---
 
+- **GitHub Pages:** [`Live Page`](https://harshded.github.io/PowerBI-Custom-Visuals-and-Telecom-BI)
+---
+
 ## Project at a glance
 
 This repository documents **one connected BI engineering journey** across two complementary workstreams: enterprise dashboard engineering and custom visual R&D.
