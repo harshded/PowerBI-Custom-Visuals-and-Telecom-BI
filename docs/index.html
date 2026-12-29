@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Power BI Custom Visuals &amp; Telecom BI UX Showcase</title>
+  <meta name="description" content="Interactive D3.js v7 showcase of three Power BI custom visuals (Toggle Button Slicer, Bullet Chart, Multi-Mode Date Slicer) on Superstore sample data and a synthetic Telecom BI Area|Time UX replica.">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-elevated: #eef2f7;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --good: #059669;
+      --good-soft: rgba(5, 150, 105, 0.14);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.14);
+      --bad: #dc2626;
+      --bad-soft: rgba(220, 38, 38, 0.14);
+      --purple: #6366f1;
+      --band-poor: #e2e8f0;
+      --band-sat: #cbd5e1;
+      --band-good: #94a3b8;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --focus-ring: 0 0 0 3px rgba(2, 132, 199, 0.45);
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --surface-elevated: #273449;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-subtle: #1e293b;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --good: #34d399;
+      --good-soft: rgba(52, 211, 153, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.16);
+      --purple: #818cf8;
+      --band-poor: #1e293b;
+      --band-sat: #334155;
+      --band-good: #475569;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --focus-ring: 0 0 0 3px rgba(56, 189, 248, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 3rem;
+    }
+
+    /* Header */
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1rem;
+    }
+
+    .header-title-group h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-subtitle {
+      margin: 0 0 0.65rem;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      max-width: 72ch;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .badge--accent {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent-strong);
+    }
+
+    html[data-theme="dark"] .badge--accent {
+      color: var(--accent);
+    }
+
+    .badge--safe {
+      background: var(--good-soft);
+      border-color: transparent;
+      color: var(--good);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-elevated);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .btn--primary {
+      color: #0b1120;
+    }
+
+    .btn--primary:hover {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+
+    .btn--sm {
+      padding: 0.34rem 0.68rem;
+      font-size: 0.78rem;
+    }
+
+    /* Tabs */
+    .tab-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--surface);
+      padding: 0.5rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.1rem;
+    }
+
+    .tab-btn {
+      flex: 1 1 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 0.15rem;
+      padding: 0.7rem 0.95rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .tab-btn__eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .tab-btn__title {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .tab-btn__meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .tabpanel[hidden] {
+      display: none;
+    }
+
+    /* Layout primitives */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .panel-header h2, .panel-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .panel-subtitle {
+      margin: 0.2rem 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card--highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+      border-color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 0.2rem 0 0.1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-sub--good { color: var(--good); font-weight: 600; }
+    .kpi-sub--warn { color: var(--warn); font-weight: 600; }
+    .kpi-sub--bad { color: var(--bad); font-weight: 600; }
+
+    /* Controls & Custom Slicer Widgets */
+    .control-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-group {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+    }
+
+    .control-group__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .control-group__title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      background: var(--surface);
+      padding: 0.22rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.34rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .segmented button[aria-pressed="true"] {
+      color: #0b1120;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .chip-btn[aria-pressed="true"] {
+      color: #0b1120;
+    }
+
+    /* D3 Toggle Visual Container */
+    .d3-toggle-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      align-items: stretch;
+    }
+
+    .toggle-caption-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Charts */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .axis text {
+      fill: var(--text-muted);
+      font-size: 11.5px;
+      font-family: var(--font-sans);
+    }
+
+    .axis path, .axis line {
+      stroke: var(--border);
+    }
+
+    .grid-line {
+      stroke: var(--border-subtle);
+      stroke-dasharray: 3 3;
+    }
+
+    /* Date Slicer Modes */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .date-inputs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .field-label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field-input {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 0.4rem;
+    }
+
+    .tile-btn {
+      padding: 0.45rem 0.4rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tile-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .tile-btn[aria-pressed="true"] {
+      color: #0b1120;
+    }
+
+    .list-scroll {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 0.4rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 0.3rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.4rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .check-item:hover {
+      background: var(--surface-alt);
+    }
+
+    .active-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    html[data-theme="dark"] .active-filter-pill {
+      color: var(--accent);
+    }
+
+    /* Telecom BI Wireframe Tab */
+    .notice-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.1rem;
+      border-radius: var(--radius-sm);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+      margin-bottom: 1rem;
+      font-size: 0.86rem;
+    }
+
+    .telecom-filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .telecom-panels {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .area-time-pill {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 0.18rem;
+    }
+
+    .area-time-pill button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .area-time-pill button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .area-time-pill button[aria-pressed="true"] {
+      color: #0b1120;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    th button.sort-btn {
+      all: unset;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    th button.sort-btn:hover {
+      color: var(--accent);
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-alt);
+    }
+
+    tbody tr.row-selected {
+      background: var(--accent-soft);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .status-pill--good { background: var(--good-soft); color: var(--good); }
+    .status-pill--warn { background: var(--warn-soft); color: var(--warn); }
+    .status-pill--bad { background: var(--bad-soft); color: var(--bad); }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.8rem;
+      box-shadow: var(--shadow-md);
+      font-size: 0.8rem;
+      max-width: 290px;
+      line-height: 1.4;
+    }
+
+    .tooltip[hidden] {
+      display: none;
+    }
+
+    .tooltip__title {
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.2rem;
+    }
+
+    .tooltip__row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tooltip__msg {
+      margin-top: 0.35rem;
+      padding-top: 0.3rem;
+      border-top: 1px dashed var(--border);
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .site-footer {
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1040px) {
+      .telecom-panels {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .grid-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-title-group">
+        <h1>Power BI Custom Visuals &amp; Telecom BI UX Showcase</h1>
+        <p class="header-subtitle">
+          Interactive D3.js v7 browser showcase of three Power BI Custom Visuals SDK projects (<strong>Toggle Button Slicer</strong>, <strong>Bullet Chart</strong>, <strong>Multi-Mode Date Slicer</strong>) and the <strong>Telecom Penetration <code>Area | Time</code></strong> dashboard UX pattern.
+        </p>
+        <div class="badge-row">
+          <span class="badge badge--accent">D3.js v7 &amp; TypeScript SDK Patterns</span>
+          <span class="badge badge--safe">NDA Safe: Superstore &amp; Synthetic Sample Data Only</span>
+          <span class="badge">Keyboard Accessible Tabs (Arrow Keys / Home / End)</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="theme-toggle" aria-pressed="false" aria-label="Toggle dark mode">
+          <span id="theme-toggle-label">Dark Mode</span>
+        </button>
+        <a class="btn btn--primary" href="https://github.com/harshded/PowerBI-Custom-Visuals-and-Telecom-BI" target="_blank" rel="noopener noreferrer">
+          View GitHub Repo
+        </a>
+      </div>
+    </header>
+
+    <nav aria-label="Showcase views">
+      <div class="tab-nav" role="tablist" aria-label="Interactive BI Showcase Tabs">
+        <button type="button" class="tab-btn" role="tab" id="tab-toggle" aria-selected="true" aria-controls="panel-toggle" tabindex="0">
+          <span class="tab-btn__eyebrow">Visual 01 · Superstore</span>
+          <span class="tab-btn__title">Toggle Button Slicer</span>
+          <span class="tab-btn__meta">2-Way &amp; 3-Way multi-filter response</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-bullet" aria-selected="false" aria-controls="panel-bullet" tabindex="-1">
+          <span class="tab-btn__eyebrow">Visual 02 · Superstore</span>
+          <span class="tab-btn__title">Bullet Chart</span>
+          <span class="tab-btn__meta">Actual vs. Target, bands &amp; orientation</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-date" aria-selected="false" aria-controls="panel-date" tabindex="-1">
+          <span class="tab-btn__eyebrow">Visual 03 · Superstore</span>
+          <span class="tab-btn__title">Multi-Mode Date Slicer</span>
+          <span class="tab-btn__meta">6 interactive filter modes (2023–2024)</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-telecom" aria-selected="false" aria-controls="panel-telecom" tabindex="-1">
+          <span class="tab-btn__eyebrow">Workstream 01 · Synthetic</span>
+          <span class="tab-btn__title">Telecom BI Area | Time UX</span>
+          <span class="tab-btn__meta">Area A–F synthetic placeholder data</span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- TAB 1: TOGGLE BUTTON SLICER -->
+      <section class="tabpanel" role="tabpanel" id="panel-toggle" aria-labelledby="tab-toggle" tabindex="0">
+        <div class="kpi-grid" id="toggle-kpis"></div>
+        <div class="grid-2col">
+          <aside class="panel-card control-stack" aria-label="Toggle Slicer Controls">
+            <div class="panel-header">
+              <div>
+                <h2>Custom Toggle Slicers</h2>
+                <p class="panel-subtitle">Mirrors <code>visuals/toggle-button-slicer</code> (D3 + <code>powerbi-models</code> filter logic) on Superstore data.</p>
+              </div>
+              <button type="button" class="btn btn--sm" id="toggle-reset">Reset</button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-group__head">
+                <h3 class="control-group__title">1. Segment Toggle Slicer</h3>
+                <div class="segmented" role="group" aria-label="Segment toggle mode">
+                  <button type="button" id="seg-mode-2" aria-pressed="false">2-Way</button>
+                  <button type="button" id="seg-mode-3" aria-pressed="true">3-Way</button>
+                </div>
+              </div>
+              <div class="d3-toggle-box" id="d3-toggle-segment"></div>
+              <div class="toggle-caption-row" id="seg-caption-row"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-group__head">
+                <h3 class="control-group__title">2. Priority / Ship Mode Toggle</h3>
+                <div class="segmented" role="group" aria-label="Priority toggle mode">
+                  <button type="button" id="ship-mode-2" aria-pressed="false">2-Way</button>
+                  <button type="button" id="ship-mode-3" aria-pressed="true">3-Way</button>
+                </div>
+              </div>
+              <div class="d3-toggle-box" id="d3-toggle-ship"></div>
+              <div class="toggle-caption-row" id="ship-caption-row"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-group__head">
+                <h3 class="control-group__title">Shape Theme</h3>
+              </div>
+              <div class="segmented" role="group" aria-label="Toggle button shape">
+                <button type="button" class="shape-btn" data-shape="pill" aria-pressed="true">Pill</button>
+                <button type="button" class="shape-btn" data-shape="rounded" aria-pressed="false">Rounded</button>
+                <button type="button" class="shape-btn" data-shape="rect" aria-pressed="false">Rectangle</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-group__head">
+                <h3 class="control-group__title">Region Filter</h3>
+              </div>
+              <div class="pill-row" id="toggle-region-pills"></div>
+            </div>
+          </aside>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2>Superstore Sales &amp; Profit by Category</h2>
+                <p class="panel-subtitle">Coordinated multi-toggle response across Segment, Shipping Priority, and Region.</p>
+              </div>
+              <span class="active-filter-pill" id="toggle-filter-pill">All Segments · All Priorities</span>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#0284c7"></span>Sales ($)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#059669"></span>Profit ($)</span>
+            </div>
+            <div class="chart-wrap">
+              <svg id="toggle-bar-chart" class="chart-svg" role="img" aria-label="Superstore Sales and Profit by Category"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BULLET CHART -->
+      <section class="tabpanel" role="tabpanel" id="panel-bullet" aria-labelledby="tab-bullet" tabindex="0" hidden>
+        <div class="kpi-grid" id="bullet-kpis"></div>
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Superstore Sub-Category Performance vs. Target</h2>
+              <p class="panel-subtitle">Mirrors <code>visuals/bullet-chart</code> with qualitative performance bands (Poor / Satisfactory / Good), comparison bar, and target marker.</p>
+            </div>
+            <div class="pill-row">
+              <div class="segmented" role="group" aria-label="Bullet chart orientation">
+                <button type="button" id="bullet-orient-h" aria-pressed="true">Horizontal</button>
+                <button type="button" id="bullet-orient-v" aria-pressed="false">Vertical</button>
+              </div>
+              <div class="segmented" role="group" aria-label="Bullet chart sort order">
+                <button type="button" class="bullet-sort-btn" data-sort="actual" aria-pressed="true">Sort: Actual</button>
+                <button type="button" class="bullet-sort-btn" data-sort="variance" aria-pressed="false">Sort: Variance %</button>
+              </div>
+              <button type="button" class="btn btn--sm" id="bullet-bands-toggle" aria-pressed="true">Bands: ON</button>
+            </div>
+          </div>
+
+          <div class="control-group" style="margin-bottom: 1rem;">
+            <div class="date-inputs-row" style="justify-content: space-between; align-items: center;">
+              <label class="field-label" style="min-width: 260px; flex: 1;">
+                <span>Target Multiplier Scenario: <strong id="bullet-mult-label">1.00x</strong> (Adjust targets to test variance states)</span>
+                <input type="range" id="bullet-mult-slider" min="0.75" max="1.30" step="0.05" value="1.00">
+              </label>
+              <div class="legend" style="margin: 0;">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--band-poor)"></span>Poor (&lt;65%)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--band-sat)"></span>Satisfactory (65–90%)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--band-good)"></span>Good (90%+)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8"></span>Prior Year</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--good)"></span>Actual (Met)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--warn)"></span>Actual (Near)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--bad)"></span>Actual (Under)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#ef4444; width:3px; height:14px;"></span>Target</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <svg id="bullet-chart-svg" class="chart-svg" role="img" aria-label="Superstore Sub-Category Bullet Chart"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MULTI-MODE DATE SLICER -->
+      <section class="tabpanel" role="tabpanel" id="panel-date" aria-labelledby="tab-date" tabindex="0" hidden>
+        <div class="kpi-grid" id="date-kpis"></div>
+        <div class="panel-card" style="margin-bottom: 1rem;">
+          <div class="panel-header">
+            <div>
+              <h2>Multi-Mode Date Slicer (6 Interactive Modes)</h2>
+              <p class="panel-subtitle">Demonstrates the multi-mode slicer architecture from <code>visuals/multi-mode-date-slicer</code> across 24 months of Superstore data (2023–2024).</p>
+            </div>
+            <div class="pill-row">
+              <span class="active-filter-pill" id="date-active-pill">Jan 2023 – Dec 2024 (24 months)</span>
+              <button type="button" class="btn btn--sm" id="date-reset-btn">Reset Dates</button>
+            </div>
+          </div>
+
+          <div class="mode-bar" role="group" aria-label="Date slicer mode">
+            <button type="button" class="chip-btn date-mode-btn" data-mode="between" aria-pressed="true">Between</button>
+            <button type="button" class="chip-btn date-mode-btn" data-mode="after" aria-pressed="false">After</button>
+            <button type="button" class="chip-btn date-mode-btn" data-mode="before" aria-pressed="false">Before</button>
+            <button type="button" class="chip-btn date-mode-btn" data-mode="relative" aria-pressed="false">Relative</button>
+            <button type="button" class="chip-btn date-mode-btn" data-mode="tiles" aria-pressed="false">Tiles</button>
+            <button type="button" class="chip-btn date-mode-btn" data-mode="list" aria-pressed="false">List</button>
+          </div>
+
+          <div class="control-group" id="date-mode-controls"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h3>Superstore Monthly Sales &amp; Profit Trend (2023–2024)</h3>
+              <p class="panel-subtitle">Highlighted bars and trend points reflect the active slicer window; dimmed bars show excluded months for context.</p>
+            </div>
+            <div class="legend" style="margin: 0;">
+              <span class="legend-item"><span class="legend-swatch" style="background:#0284c7"></span>Selected Sales ($)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8; opacity:0.45"></span>Filtered Out</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#059669"></span>Profit ($) Line</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="date-combo-chart" class="chart-svg" role="img" aria-label="Superstore Monthly Sales and Profit Combo Chart"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TELECOM BI UX & AREA | TIME TOGGLE -->
+      <section class="tabpanel" role="tabpanel" id="panel-telecom" aria-labelledby="tab-telecom" tabindex="0" hidden>
+        <div class="notice-banner" role="note">
+          <div>
+            <strong>Synthetic Sample Disclosure:</strong> This UX wireframe replica uses <strong>100% synthetic placeholder rollout data (<code>Area A</code>–<code>Area F</code>)</strong> to demonstrate the <code>Area | Time</code> independent panel switches, <code>Opportunity Index</code>, <code>Goal Surplus / Shortfall</code>, and <code>SWITCH()</code> tooltip logic from <code>dax/telecom_penetration_measures.dax</code>. Zero client branding or real numbers are present.
+          </div>
+          <div class="pill-row">
+            <button type="button" class="btn btn--sm" id="telecom-all-area">Switch All → Area</button>
+            <button type="button" class="btn btn--sm" id="telecom-all-time">Switch All → Time</button>
+          </div>
+        </div>
+
+        <div class="telecom-filters">
+          <label class="field-label control-group">
+            <span>Date Window</span>
+            <select class="field-input" id="telecom-date-select">
+              <option value="all">All Months (M1 – M6)</option>
+              <option value="q1">Quarter 1 (M1 – M3)</option>
+              <option value="q2">Quarter 2 (M4 – M6)</option>
+              <option value="m6">Latest Month Only (M6)</option>
+            </select>
+          </label>
+          <label class="field-label control-group">
+            <span>Reporting Billing Arrangement</span>
+            <select class="field-input" id="telecom-billing-select">
+              <option value="all">All Arrangements</option>
+              <option value="standard">Arrangement Alpha (Standard)</option>
+              <option value="partner">Arrangement Beta (Wholesale)</option>
+            </select>
+          </label>
+          <label class="field-label control-group">
+            <span>Area Filter</span>
+            <select class="field-input" id="telecom-area-select">
+              <option value="all">All Areas (Area A – Area F)</option>
+              <option value="Area A">Area A</option>
+              <option value="Area B">Area B</option>
+              <option value="Area C">Area C</option>
+              <option value="Area D">Area D</option>
+              <option value="Area E">Area E</option>
+              <option value="Area F">Area F</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="kpi-grid" id="telecom-kpis"></div>
+
+        <div class="telecom-panels">
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h3>Serviceable Passings &amp; Active Data</h3>
+                <p class="panel-subtitle" id="tp1-subtitle">View: Area comparison</p>
+              </div>
+              <div class="area-time-pill" role="group" aria-label="Panel 1 Area or Time toggle">
+                <button type="button" data-panel="p1" data-view="area" aria-pressed="true">Area</button>
+                <button type="button" data-panel="p1" data-view="time" aria-pressed="false">Time</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg id="telecom-chart-1" class="chart-svg" role="img" aria-label="Serviceable Passings and Active Data chart"></svg>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h3>Data Penetration % vs. Goal %</h3>
+                <p class="panel-subtitle" id="tp2-subtitle">View: Area comparison</p>
+              </div>
+              <div class="area-time-pill" role="group" aria-label="Panel 2 Area or Time toggle">
+                <button type="button" data-panel="p2" data-view="area" aria-pressed="true">Area</button>
+                <button type="button" data-panel="p2" data-view="time" aria-pressed="false">Time</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg id="telecom-chart-2" class="chart-svg" role="img" aria-label="Data Penetration percentage versus Goal chart"></svg>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h3>Goal Surplus / Shortfall &amp; Opportunity</h3>
+                <p class="panel-subtitle" id="tp3-subtitle">View: Area comparison</p>
+              </div>
+              <div class="area-time-pill" role="group" aria-label="Panel 3 Area or Time toggle">
+                <button type="button" data-panel="p3" data-view="area" aria-pressed="true">Area</button>
+                <button type="button" data-panel="p3" data-view="time" aria-pressed="false">Time</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg id="telecom-chart-3" class="chart-svg" role="img" aria-label="Goal Surplus Shortfall and Opportunity Index chart"></svg>
+            </div>
+          </article>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h3>Area Opportunity &amp; Goal Matrix (Synthetic Placeholder Data)</h3>
+              <p class="panel-subtitle">Click a row to filter by Area, or hover any row/bar to inspect the <code>SWITCH()</code>-based <code>Dynamic Goal Message</code> tooltip.</p>
+            </div>
+            <button type="button" class="btn btn--sm" id="telecom-clear-area">Clear Area Selection</button>
+          </div>
+          <div class="table-wrap">
+            <table id="telecom-table">
+              <thead>
+                <tr>
+                  <th>Area</th>
+                  <th><button type="button" class="sort-btn" data-tcol="totalPassings">Total Passings</button></th>
+                  <th><button type="button" class="sort-btn" data-tcol="serviceablePassings">Serviceable Passings</button></th>
+                  <th><button type="button" class="sort-btn" data-tcol="activeData">Active Data</button></th>
+                  <th><button type="button" class="sort-btn" data-tcol="penPct">Data Pen %</button></th>
+                  <th><button type="button" class="sort-btn" data-tcol="goalPct">Goal %</button></th>
+                  <th><button type="button" class="sort-btn" data-tcol="opportunityIndex">Opportunity Index</button></th>
+                  <th><button type="button" class="sort-btn" data-tcol="variance">Goal Surplus / Shortfall</button></th>
+                  <th>Goal Status</th>
+                </tr>
+              </thead>
+              <tbody id="telecom-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Portfolio Showcase · Harshad Malgonde · Built with semantic HTML5, modern CSS &amp; D3.js v7</span>
+      <span>All visuals run client-side on Superstore &amp; synthetic sample datasets (no telemetry, no client data).</span>
+    </footer>
+  </div>
+
+  <div id="chart-tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         1. THEME & ACCESSIBLE TAB MANAGEMENT
+         ================================================================ */
+      const rootEl = document.documentElement;
+      const themeBtn = document.getElementById("theme-toggle");
+      const themeLabel = document.getElementById("theme-toggle-label");
+
+      function applyTheme(theme) {
+        rootEl.setAttribute("data-theme", theme);
+        const isDark = theme === "dark";
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem("pbi-showcase-theme", theme); } catch (_) {}
+      }
+
+      const savedTheme = (() => {
+        try { return localStorage.getItem("pbi-showcase-theme"); } catch (_) { return null; }
+      })();
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        applyTheme("dark");
+      } else {
+        applyTheme("light");
+      }
+
+      themeBtn.addEventListener("click", () => {
+        const next = rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        renderActiveTab();
+      });
+
+      const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
+      const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+      let activeTabId = "tab-toggle";
+
+      function activateTab(tabBtn, shouldFocus) {
+        activeTabId = tabBtn.id;
+        tabButtons.forEach((btn) => {
+          const selected = btn === tabBtn;
+          btn.setAttribute("aria-selected", String(selected));
+          btn.setAttribute("tabindex", selected ? "0" : "-1");
+        });
+        const targetId = tabBtn.getAttribute("aria-controls");
+        tabPanels.forEach((panel) => {
+          panel.hidden = panel.id !== targetId;
+        });
+        if (shouldFocus) tabBtn.focus();
+        hideTooltip();
+        renderActiveTab();
+      }
+
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => activateTab(btn, false));
+        btn.addEventListener("keydown", (e) => {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabButtons.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabButtons.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            activateTab(tabButtons[nextIdx], true);
+          }
+        });
+      });
+
+      /* ================================================================
+         2. SAFE TOOLTIP & FORMATTING HELPERS (ZERO innerHTML)
+         ================================================================ */
+      const tooltipEl = document.getElementById("chart-tooltip");
+      const fmtCurrency = d3.format("$,.0f");
+      const fmtInt = d3.format(",.0f");
+      const fmtPct = d3.format(".1%");
+
+      function showTooltip(event, title, rows, footerMsg) {
+        tooltipEl.replaceChildren();
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "tooltip__title";
+        titleDiv.textContent = title;
+        tooltipEl.appendChild(titleDiv);
+
+        rows.forEach(([label, val]) => {
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "tooltip__row";
+          const s1 = document.createElement("span");
+          s1.textContent = label;
+          const s2 = document.createElement("strong");
+          s2.textContent = val;
+          rowDiv.append(s1, s2);
+          tooltipEl.appendChild(rowDiv);
+        });
+
+        if (footerMsg) {
+          const msgDiv = document.createElement("div");
+          msgDiv.className = "tooltip__msg";
+          msgDiv.textContent = footerMsg;
+          tooltipEl.appendChild(msgDiv);
+        }
+
+        tooltipEl.hidden = false;
+        const pad = 14;
+        const rect = tooltipEl.getBoundingClientRect();
+        let left = event.clientX + pad;
+        let top = event.clientY + pad;
+        if (left + rect.width > window.innerWidth - 10) left = event.clientX - rect.width - pad;
+        if (top + rect.height > window.innerHeight - 10) top = event.clientY - rect.height - pad;
+        tooltipEl.style.left = Math.max(8, left) + "px";
+        tooltipEl.style.top = Math.max(8, top) + "px";
+      }
+
+      function hideTooltip() {
+        tooltipEl.hidden = true;
+      }
+
+      function makeKpiCard(label, value, sub, subTone) {
+        const card = document.createElement("div");
+        card.className = "kpi-card";
+        const l = document.createElement("div");
+        l.className = "kpi-label";
+        l.textContent = label;
+        const v = document.createElement("div");
+        v.className = "kpi-value";
+        v.textContent = value;
+        const s = document.createElement("div");
+        s.className = "kpi-sub" + (subTone ? " kpi-sub--" + subTone : "");
+        s.textContent = sub;
+        card.append(l, v, s);
+        return card;
+      }
+
+      /* ================================================================
+         3. SUPERSTORE SAMPLE DATASETS (TABS 1–3)
+         ================================================================ */
+      const superstoreCube = (() => {
+        const segments = ["Corporate", "Consumer", "Home Office"];
+        const priorities = ["Express", "Standard"];
+        const regions = ["West", "East", "Central", "South"];
+        const categories = [
+          { name: "Technology", baseSales: 58000, margin: 0.174, orders: 145 },
+          { name: "Furniture", baseSales: 49500, margin: 0.068, orders: 122 },
+          { name: "Office Supplies", baseSales: 44200, margin: 0.162, orders: 210 }
+        ];
+        const segMult = { Corporate: 0.92, Consumer: 1.28, "Home Office": 0.56 };
+        const shipMult = { Express: 0.42, Standard: 0.95 };
+        const regMult = { West: 1.18, East: 1.08, Central: 0.88, South: 0.76 };
+        const rows = [];
+        segments.forEach((segment, si) => {
+          priorities.forEach((priority, pi) => {
+            regions.forEach((region, ri) => {
+              categories.forEach((cat, ci) => {
+                const factor = segMult[segment] * shipMult[priority] * regMult[region] * (1 + ((si + pi + ri + ci) % 3) * 0.04);
+                const sales = Math.round(cat.baseSales * factor * 0.35);
+                const marginAdj = cat.margin + (priority === "Express" ? -0.012 : 0.01) + (segment === "Corporate" ? 0.018 : 0);
+                const profit = Math.round(sales * marginAdj);
+                const orders = Math.max(8, Math.round(cat.orders * factor * 0.34));
+                rows.push({ segment, priority, region, category: cat.name, sales, profit, orders });
+              });
+            });
+          });
+        });
+        return rows;
+      })();
+
+      const bulletSubCategories = [
+        { subCategory: "Phones", category: "Technology", actual: 330000, comparison: 294000, target: 315000 },
+        { subCategory: "Chairs", category: "Furniture", actual: 328400, comparison: 302000, target: 340000 },
+        { subCategory: "Storage", category: "Office Supplies", actual: 223800, comparison: 205000, target: 218000 },
+        { subCategory: "Tables", category: "Furniture", actual: 206900, comparison: 219000, target: 245000 },
+        { subCategory: "Binders", category: "Office Supplies", actual: 203400, comparison: 178000, target: 192000 },
+        { subCategory: "Machines", category: "Technology", actual: 189200, comparison: 195000, target: 220000 },
+        { subCategory: "Accessories", category: "Technology", actual: 167400, comparison: 146000, target: 160000 },
+        { subCategory: "Copiers", category: "Technology", actual: 149500, comparison: 121000, target: 142000 }
+      ];
+
+      const superstoreMonthly = (() => {
+        const base = [
+          42800, 38100, 56400, 48900, 54200, 61500, 53800, 59400, 79200, 67800, 92400, 88600,
+          49600, 44200, 64800, 57100, 62900, 70400, 61200, 68700, 89500, 78400, 108200, 101500
+        ];
+        const margins = [
+          0.118, 0.112, 0.138, 0.125, 0.131, 0.145, 0.129, 0.136, 0.154, 0.142, 0.161, 0.158,
+          0.126, 0.121, 0.148, 0.134, 0.141, 0.152, 0.139, 0.147, 0.165, 0.151, 0.172, 0.168
+        ];
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return base.map((sales, idx) => {
+          const year = idx < 12 ? 2023 : 2024;
+          const m = idx % 12;
+          const ym = year + "-" + String(m + 1).padStart(2, "0");
+          const label = months[m] + " " + year;
+          const shortLabel = months[m] + " '" + String(year).slice(2);
+          const profit = Math.round(sales * margins[idx]);
+          const orders = Math.round(sales / 265);
+          return { idx, year, month: m + 1, ym, label, shortLabel, sales, profit, orders };
+        });
+      })();
+
+      /* ================================================================
+         4. TAB 1: TOGGLE BUTTON SLICER (2-WAY & 3-WAY)
+         ================================================================ */
+      const toggleState = {
+        segMode: 3,      // 2 or 3
+        segPos: "ALL",   // "LEFT" (Corporate) | "ALL" | "RIGHT" (Consumer)
+        shipMode: 3,
+        shipPos: "ALL",  // "LEFT" (Express) | "ALL" | "RIGHT" (Standard)
+        shape: "pill",
+        region: "All"
+      };
+
+      function renderD3Toggle(containerId, captionId, options, statePos, onSelect) {
+        const container = d3.select("#" + containerId);
+        container.selectAll("*").remove();
+        const width = 300;
+        const height = 46;
+        const radius = toggleState.shape === "pill" ? 23 : (toggleState.shape === "rounded" ? 10 : 2);
+        const svg = container.append("svg")
+          .attr("viewBox", `0 0 ${width} ${height}`)
+          .attr("class", "chart-svg")
+          .attr("role", "group");
+
+        const pad = 4;
+        const innerW = width - pad * 2;
+        const count = options.length;
+        const slotW = innerW / count;
+        const activeIdx = Math.max(0, options.findIndex((o) => o.key === statePos));
+
+        // Track background
+        svg.append("rect")
+          .attr("x", 1)
+          .attr("y", 1)
+          .attr("width", width - 2)
+          .attr("height", height - 2)
+          .attr("rx", radius)
+          .attr("fill", "var(--surface)")
+          .attr("stroke", "var(--border)")
+          .attr("stroke-width", 1.5);
+
+        // Sliding thumb
+        const thumbColor = options[activeIdx].key === "LEFT"
+          ? "#0284c7"
+          : (options[activeIdx].key === "RIGHT" ? "#059669" : "#64748b");
+
+        svg.append("rect")
+          .attr("x", pad + activeIdx * slotW)
+          .attr("y", pad)
+          .attr("width", slotW)
+          .attr("height", height - pad * 2)
+          .attr("rx", Math.max(2, radius - 3))
+          .attr("fill", thumbColor);
+
+        // Interactive slots
+        const groups = svg.selectAll("g.slot")
+          .data(options)
+          .join("g")
+          .attr("class", "slot")
+          .attr("tabindex", 0)
+          .attr("role", "button")
+          .attr("aria-pressed", (d) => String(d.key === statePos))
+          .attr("aria-label", (d) => d.label)
+          .style("cursor", "pointer")
+          .on("click", (_, d) => onSelect(d.key))
+          .on("keydown", (event, d) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              onSelect(d.key);
+            }
+          });
+
+        groups.append("rect")
+          .attr("x", (_, i) => pad + i * slotW)
+          .attr("y", pad)
+          .attr("width", slotW)
+          .attr("height", height - pad * 2)
+          .attr("fill", "transparent");
+
+        groups.append("text")
+          .attr("x", (_, i) => pad + i * slotW + slotW / 2)
+          .attr("y", height / 2 + 4)
+          .attr("text-anchor", "middle")
+          .attr("font-size", "11.5px")
+          .attr("font-weight", "700")
+          .attr("fill", (d) => d.key === statePos ? "#ffffff" : "var(--text-muted)")
+          .text((d) => d.short);
+
+        const capEl = document.getElementById(captionId);
+        capEl.replaceChildren();
+        options.forEach((opt) => {
+          const span = document.createElement("span");
+          span.textContent = opt.key === statePos ? "Active: " + opt.label : opt.label;
+          capEl.appendChild(span);
+        });
+      }
+
+      function renderToggleTab() {
+        // Segment toggle options
+        const segOpts = toggleState.segMode === 2
+          ? [{ key: "LEFT", short: "ON (Corp)", label: "Corporate" }, { key: "RIGHT", short: "OFF (Cons)", label: "Consumer" }]
+          : [{ key: "LEFT", short: "Corporate", label: "Corporate" }, { key: "ALL", short: "ALL DATA", label: "All Segments" }, { key: "RIGHT", short: "Consumer", label: "Consumer" }];
+
+        if (toggleState.segMode === 2 && toggleState.segPos === "ALL") toggleState.segPos = "LEFT";
+
+        renderD3Toggle("d3-toggle-segment", "seg-caption-row", segOpts, toggleState.segPos, (key) => {
+          toggleState.segPos = key;
+          renderToggleTab();
+        });
+
+        const shipOpts = toggleState.shipMode === 2
+          ? [{ key: "LEFT", short: "ON (Expr)", label: "Express" }, { key: "RIGHT", short: "OFF (Std)", label: "Standard" }]
+          : [{ key: "LEFT", short: "Express", label: "Express" }, { key: "ALL", short: "ALL DATA", label: "All Modes" }, { key: "RIGHT", short: "Standard", label: "Standard" }];
+
+        if (toggleState.shipMode === 2 && toggleState.shipPos === "ALL") toggleState.shipPos = "LEFT";
+
+        renderD3Toggle("d3-toggle-ship", "ship-caption-row", shipOpts, toggleState.shipPos, (key) => {
+          toggleState.shipPos = key;
+          renderToggleTab();
+        });
+
+        // Filter cube
+        const filtered = superstoreCube.filter((r) => {
+          const segOk = toggleState.segPos === "ALL" || (toggleState.segPos === "LEFT" ? r.segment === "Corporate" : r.segment === "Consumer");
+          const shipOk = toggleState.shipPos === "ALL" || (toggleState.shipPos === "LEFT" ? r.priority === "Express" : r.priority === "Standard");
+          const regOk = toggleState.region === "All" || r.region === toggleState.region;
+          return segOk && shipOk && regOk;
+        });
+
+        const totalSales = d3.sum(filtered, (d) => d.sales);
+        const totalProfit = d3.sum(filtered, (d) => d.profit);
+        const totalOrders = d3.sum(filtered, (d) => d.orders);
+        const margin = totalSales > 0 ? totalProfit / totalSales : 0;
+
+        const segText = toggleState.segPos === "ALL" ? "All Segments" : (toggleState.segPos === "LEFT" ? "Corporate" : "Consumer");
+        const shipText = toggleState.shipPos === "ALL" ? "All Priorities" : (toggleState.shipPos === "LEFT" ? "Express" : "Standard");
+        document.getElementById("toggle-filter-pill").textContent = `${segText} · ${shipText} · ${toggleState.region}`;
+
+        const kpiWrap = document.getElementById("toggle-kpis");
+        kpiWrap.replaceChildren(
+          makeKpiCard("Filtered Sales", fmtCurrency(totalSales), `${segText} (${toggleState.region})`, "good"),
+          makeKpiCard("Filtered Profit", fmtCurrency(totalProfit), `Margin: ${fmtPct(margin)}`, margin >= 0.13 ? "good" : "warn"),
+          makeKpiCard("Total Orders", fmtInt(totalOrders), `Ship Mode: ${shipText}`),
+          makeKpiCard("Active Toggle States", `${toggleState.segMode}-Way / ${toggleState.shipMode}-Way`, `Shape: ${toggleState.shape}`)
+        );
+
+        // Aggregate by Category
+        const cats = ["Technology", "Furniture", "Office Supplies"].map((c) => {
+          const subset = filtered.filter((d) => d.category === c);
+          return {
+            category: c,
+            sales: d3.sum(subset, (d) => d.sales),
+            profit: d3.sum(subset, (d) => d.profit),
+            orders: d3.sum(subset, (d) => d.orders)
+          };
+        });
+
+        const svg = d3.select("#toggle-bar-chart");
+        svg.selectAll("*").remove();
+        const width = 760;
+        const height = 340;
+        const marginBox = { top: 18, right: 80, bottom: 38, left: 120 };
+        const innerW = width - marginBox.left - marginBox.right;
+        const innerH = height - marginBox.top - marginBox.bottom;
+
+        svg.attr("viewBox", `0 0 ${width} ${height}`);
+        const g = svg.append("g").attr("transform", `translate(${marginBox.left},${marginBox.top})`);
+
+        const maxVal = Math.max(1000, d3.max(cats, (d) => d.sales) * 1.12);
+        const x = d3.scaleLinear().domain([0, maxVal]).nice().range([0, innerW]);
+        const y0 = d3.scaleBand().domain(cats.map((d) => d.category)).range([0, innerH]).paddingInner(0.28);
+        const y1 = d3.scaleBand().domain(["sales", "profit"]).range([0, y0.bandwidth()]).padding(0.14);
+
+        g.append("g")
+          .selectAll("line")
+          .data(x.ticks(5))
+          .join("line")
+          .attr("class", "grid-line")
+          .attr("x1", (d) => x(d)).attr("x2", (d) => x(d))
+          .attr("y1", 0).attr("y2", innerH);
+
+        g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format("$.2s")));
+        g.append("g").attr("class", "axis").call(d3.axisLeft(y0));
+
+        const catGroups = g.selectAll("g.cat-group")
+          .data(cats)
+          .join("g")
+          .attr("class", "cat-group")
+          .attr("transform", (d) => `translate(0,${y0(d.category)})`);
+
+        const bars = [
+          { key: "sales", label: "Sales", color: "#0284c7" },
+          { key: "profit", label: "Profit", color: "#059669" }
+        ];
+
+        bars.forEach((b) => {
+          catGroups.append("rect")
+            .attr("x", 0)
+            .attr("y", y1(b.key))
+            .attr("height", y1.bandwidth())
+            .attr("rx", 4)
+            .attr("fill", b.color)
+            .attr("width", (d) => Math.max(2, x(d[b.key])))
+            .on("mousemove", (event, d) => {
+              showTooltip(event, d.category, [
+                ["Sales", fmtCurrency(d.sales)],
+                ["Profit", fmtCurrency(d.profit)],
+                ["Margin", fmtPct(d.sales > 0 ? d.profit / d.sales : 0)],
+                ["Orders", fmtInt(d.orders)]
+              ]);
+            })
+            .on("mouseleave", hideTooltip);
+
+          catGroups.append("text")
+            .attr("x", (d) => x(d[b.key]) + 6)
+            .attr("y", y1(b.key) + y1.bandwidth() / 2 + 4)
+            .attr("font-size", "11.5px")
+            .attr("font-weight", "600")
+            .attr("fill", "var(--text)")
+            .text((d) => fmtCurrency(d[b.key]));
+        });
+      }
+
+      // Wire Tab 1 controls
+      document.getElementById("seg-mode-2").addEventListener("click", () => {
+        toggleState.segMode = 2;
+        document.getElementById("seg-mode-2").setAttribute("aria-pressed", "true");
+        document.getElementById("seg-mode-3").setAttribute("aria-pressed", "false");
+        renderToggleTab();
+      });
+      document.getElementById("seg-mode-3").addEventListener("click", () => {
+        toggleState.segMode = 3;
+        document.getElementById("seg-mode-2").setAttribute("aria-pressed", "false");
+        document.getElementById("seg-mode-3").setAttribute("aria-pressed", "true");
+        renderToggleTab();
+      });
+      document.getElementById("ship-mode-2").addEventListener("click", () => {
+        toggleState.shipMode = 2;
+        document.getElementById("ship-mode-2").setAttribute("aria-pressed", "true");
+        document.getElementById("ship-mode-3").setAttribute("aria-pressed", "false");
+        renderToggleTab();
+      });
+      document.getElementById("ship-mode-3").addEventListener("click", () => {
+        toggleState.shipMode = 3;
+        document.getElementById("ship-mode-2").setAttribute("aria-pressed", "false");
+        document.getElementById("ship-mode-3").setAttribute("aria-pressed", "true");
+        renderToggleTab();
+      });
+      document.querySelectorAll(".shape-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          toggleState.shape = btn.dataset.shape;
+          document.querySelectorAll(".shape-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderToggleTab();
+        });
+      });
+
+      const regionPillsWrap = document.getElementById("toggle-region-pills");
+      ["All", "West", "East", "Central", "South"].forEach((reg) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.textContent = reg;
+        btn.setAttribute("aria-pressed", String(reg === "All"));
+        btn.addEventListener("click", () => {
+          toggleState.region = reg;
+          regionPillsWrap.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderToggleTab();
+        });
+        regionPillsWrap.appendChild(btn);
+      });
+
+      document.getElementById("toggle-reset").addEventListener("click", () => {
+        toggleState.segMode = 3;
+        toggleState.segPos = "ALL";
+        toggleState.shipMode = 3;
+        toggleState.shipPos = "ALL";
+        toggleState.shape = "pill";
+        toggleState.region = "All";
+        document.getElementById("seg-mode-2").setAttribute("aria-pressed", "false");
+        document.getElementById("seg-mode-3").setAttribute("aria-pressed", "true");
+        document.getElementById("ship-mode-2").setAttribute("aria-pressed", "false");
+        document.getElementById("ship-mode-3").setAttribute("aria-pressed", "true");
+        document.querySelectorAll(".shape-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.shape === "pill")));
+        regionPillsWrap.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === "All")));
+        renderToggleTab();
+      });
+
+      /* ================================================================
+         5. TAB 2: BULLET CHART
+         ================================================================ */
+      const bulletState = {
+        orientation: "horizontal",
+        multiplier: 1.0,
+        showBands: true,
+        sort: "actual"
+      };
+
+      function renderBulletTab() {
+        const data = bulletSubCategories.map((d) => {
+          const adjTarget = Math.round(d.target * bulletState.multiplier);
+          const ratio = d.actual / adjTarget;
+          const variance = d.actual - adjTarget;
+          const status = ratio >= 1 ? "Good" : (ratio >= 0.88 ? "Satisfactory" : "Poor");
+          const color = ratio >= 1 ? "var(--good)" : (ratio >= 0.88 ? "var(--warn)" : "var(--bad)");
+          return { ...d, adjTarget, ratio, variance, status, color };
+        });
+
+        if (bulletState.sort === "actual") data.sort((a, b) => b.actual - a.actual);
+        else data.sort((a, b) => b.ratio - a.ratio);
+
+        const totalActual = d3.sum(data, (d) => d.actual);
+        const totalTarget = d3.sum(data, (d) => d.adjTarget);
+        const netVar = totalActual - totalTarget;
+        const metCount = data.filter((d) => d.ratio >= 1).length;
+
+        document.getElementById("bullet-kpis").replaceChildren(
+          makeKpiCard("Total Actual Sales", fmtCurrency(totalActual), "8 Superstore Sub-Categories"),
+          makeKpiCard("Scenario Target", fmtCurrency(totalTarget), `Multiplier: ${bulletState.multiplier.toFixed(2)}x`),
+          makeKpiCard("Net Target Variance", (netVar >= 0 ? "+" : "") + fmtCurrency(netVar), netVar >= 0 ? "Above aggregate target" : "Below aggregate target", netVar >= 0 ? "good" : "bad"),
+          makeKpiCard("Sub-Categories On/Over Target", `${metCount} / ${data.length}`, `${fmtPct(metCount / data.length)} attainment`, metCount >= 4 ? "good" : "warn")
+        );
+
+        const svg = d3.select("#bullet-chart-svg");
+        svg.selectAll("*").remove();
+
+        const maxDomain = Math.max(d3.max(data, (d) => d.actual), d3.max(data, (d) => d.adjTarget)) * 1.15;
+
+        if (bulletState.orientation === "horizontal") {
+          const width = 1040;
+          const height = 430;
+          const m = { top: 16, right: 110, bottom: 38, left: 110 };
+          const iw = width - m.left - m.right;
+          const ih = height - m.top - m.bottom;
+
+          svg.attr("viewBox", `0 0 ${width} ${height}`);
+          const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+          const x = d3.scaleLinear().domain([0, maxDomain]).nice().range([0, iw]);
+          const y = d3.scaleBand().domain(data.map((d) => d.subCategory)).range([0, ih]).padding(0.28);
+
+          g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(6).tickFormat(d3.format("$.2s")));
+          g.append("g").attr("class", "axis").call(d3.axisLeft(y));
+
+          const rows = g.selectAll("g.b-row")
+            .data(data)
+            .join("g")
+            .attr("class", "b-row")
+            .attr("transform", (d) => `translate(0,${y(d.subCategory)})`);
+
+          const bh = y.bandwidth();
+
+          // Qualitative bands
+          if (bulletState.showBands) {
+            rows.append("rect").attr("x", 0).attr("y", 0).attr("height", bh).attr("width", (d) => x(Math.min(maxDomain, d.adjTarget * 1.12))).attr("fill", "var(--band-good)").attr("rx", 3);
+            rows.append("rect").attr("x", 0).attr("y", 0).attr("height", bh).attr("width", (d) => x(d.adjTarget * 0.90)).attr("fill", "var(--band-sat)").attr("rx", 3);
+            rows.append("rect").attr("x", 0).attr("y", 0).attr("height", bh).attr("width", (d) => x(d.adjTarget * 0.65)).attr("fill", "var(--band-poor)").attr("rx", 3);
+          }
+
+          // Comparison (Prior Year) thicker translucent bar
+          rows.append("rect")
+            .attr("x", 0)
+            .attr("y", bh * 0.18)
+            .attr("height", bh * 0.64)
+            .attr("width", (d) => x(d.comparison))
+            .attr("fill", "#64748b")
+            .attr("opacity", 0.35);
+
+          // Actual value bar
+          rows.append("rect")
+            .attr("x", 0)
+            .attr("y", bh * 0.30)
+            .attr("height", bh * 0.40)
+            .attr("width", (d) => x(d.actual))
+            .attr("fill", (d) => d.color)
+            .attr("rx", 2);
+
+          // Target marker line
+          rows.append("line")
+            .attr("x1", (d) => x(d.adjTarget))
+            .attr("x2", (d) => x(d.adjTarget))
+            .attr("y1", -2)
+            .attr("y2", bh + 2)
+            .attr("stroke", "#ef4444")
+            .attr("stroke-width", 3);
+
+          // Value label
+          rows.append("text")
+            .attr("x", (d) => Math.max(x(d.actual), x(d.adjTarget)) + 10)
+            .attr("y", bh / 2 + 4)
+            .attr("font-size", "11.5px")
+            .attr("font-weight", "700")
+            .attr("fill", "var(--text)")
+            .text((d) => `${fmtCurrency(d.actual)} (${d.variance >= 0 ? "+" : ""}${fmtPct(d.ratio - 1)})`);
+
+          // Hover hit rect
+          rows.append("rect")
+            .attr("x", 0).attr("y", 0).attr("width", iw).attr("height", bh)
+            .attr("fill", "transparent")
+            .style("cursor", "pointer")
+            .on("mousemove", (event, d) => {
+              showTooltip(event, `${d.subCategory} (${d.category})`, [
+                ["Actual Sales", fmtCurrency(d.actual)],
+                ["Prior Year Comparison", fmtCurrency(d.comparison)],
+                ["Scenario Target", fmtCurrency(d.adjTarget)],
+                ["Variance", `${d.variance >= 0 ? "+" : ""}${fmtCurrency(d.variance)} (${fmtPct(d.ratio - 1)})`]
+              ], `Performance Band: ${d.status}`);
+            })
+            .on("mouseleave", hideTooltip);
+
+        } else {
+          // Vertical orientation
+          const width = 1040;
+          const height = 430;
+          const m = { top: 28, right: 24, bottom: 52, left: 72 };
+          const iw = width - m.left - m.right;
+          const ih = height - m.top - m.bottom;
+
+          svg.attr("viewBox", `0 0 ${width} ${height}`);
+          const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+          const x = d3.scaleBand().domain(data.map((d) => d.subCategory)).range([0, iw]).padding(0.32);
+          const y = d3.scaleLinear().domain([0, maxDomain]).nice().range([ih, 0]);
+
+          g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x));
+          g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(6).tickFormat(d3.format("$.2s")));
+
+          const cols = g.selectAll("g.b-col")
+            .data(data)
+            .join("g")
+            .attr("class", "b-col")
+            .attr("transform", (d) => `translate(${x(d.subCategory)},0)`);
+
+          const bw = x.bandwidth();
+          if (bulletState.showBands) {
+            cols.append("rect").attr("x", 0).attr("width", bw).attr("y", (d) => y(Math.min(maxDomain, d.adjTarget * 1.12))).attr("height", (d) => ih - y(Math.min(maxDomain, d.adjTarget * 1.12))).attr("fill", "var(--band-good)").attr("rx", 3);
+            cols.append("rect").attr("x", 0).attr("width", bw).attr("y", (d) => y(d.adjTarget * 0.90)).attr("height", (d) => ih - y(d.adjTarget * 0.90)).attr("fill", "var(--band-sat)").attr("rx", 3);
+            cols.append("rect").attr("x", 0).attr("width", bw).attr("y", (d) => y(d.adjTarget * 0.65)).attr("height", (d) => ih - y(d.adjTarget * 0.65)).attr("fill", "var(--band-poor)").attr("rx", 3);
+          }
+
+          cols.append("rect")
+            .attr("x", bw * 0.18).attr("width", bw * 0.64)
+            .attr("y", (d) => y(d.comparison)).attr("height", (d) => ih - y(d.comparison))
+            .attr("fill", "#64748b").attr("opacity", 0.35);
+
+          cols.append("rect")
+            .attr("x", bw * 0.30).attr("width", bw * 0.40)
+            .attr("y", (d) => y(d.actual)).attr("height", (d) => ih - y(d.actual))
+            .attr("fill", (d) => d.color).attr("rx", 2);
+
+          cols.append("line")
+            .attr("x1", -3).attr("x2", bw + 3)
+            .attr("y1", (d) => y(d.adjTarget)).attr("y2", (d) => y(d.adjTarget))
+            .attr("stroke", "#ef4444").attr("stroke-width", 3);
+
+          cols.append("text")
+            .attr("x", bw / 2)
+            .attr("y", (d) => Math.min(y(d.actual), y(d.adjTarget)) - 8)
+            .attr("text-anchor", "middle")
+            .attr("font-size", "10.5px")
+            .attr("font-weight", "700")
+            .attr("fill", "var(--text)")
+            .text((d) => d3.format("$.2s")(d.actual));
+
+          cols.append("rect")
+            .attr("x", 0).attr("y", 0).attr("width", bw).attr("height", ih)
+            .attr("fill", "transparent")
+            .style("cursor", "pointer")
+            .on("mousemove", (event, d) => {
+              showTooltip(event, `${d.subCategory} (${d.category})`, [
+                ["Actual Sales", fmtCurrency(d.actual)],
+                ["Prior Year Comparison", fmtCurrency(d.comparison)],
+                ["Scenario Target", fmtCurrency(d.adjTarget)],
+                ["Variance", `${d.variance >= 0 ? "+" : ""}${fmtCurrency(d.variance)} (${fmtPct(d.ratio - 1)})`]
+              ], `Performance Band: ${d.status}`);
+            })
+            .on("mouseleave", hideTooltip);
+        }
+      }
+
+      document.getElementById("bullet-orient-h").addEventListener("click", () => {
+        bulletState.orientation = "horizontal";
+        document.getElementById("bullet-orient-h").setAttribute("aria-pressed", "true");
+        document.getElementById("bullet-orient-v").setAttribute("aria-pressed", "false");
+        renderBulletTab();
+      });
+      document.getElementById("bullet-orient-v").addEventListener("click", () => {
+        bulletState.orientation = "vertical";
+        document.getElementById("bullet-orient-h").setAttribute("aria-pressed", "false");
+        document.getElementById("bullet-orient-v").setAttribute("aria-pressed", "true");
+        renderBulletTab();
+      });
+      document.querySelectorAll(".bullet-sort-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          bulletState.sort = btn.dataset.sort;
+          document.querySelectorAll(".bullet-sort-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderBulletTab();
+        });
+      });
+      document.getElementById("bullet-bands-toggle").addEventListener("click", (e) => {
+        bulletState.showBands = !bulletState.showBands;
+        e.currentTarget.setAttribute("aria-pressed", String(bulletState.showBands));
+        e.currentTarget.textContent = bulletState.showBands ? "Bands: ON" : "Bands: OFF";
+        renderBulletTab();
+      });
+      document.getElementById("bullet-mult-slider").addEventListener("input", (e) => {
+        bulletState.multiplier = Number(e.target.value);
+        document.getElementById("bullet-mult-label").textContent = bulletState.multiplier.toFixed(2) + "x";
+        renderBulletTab();
+      });
+
+      /* ================================================================
+         6. TAB 3: MULTI-MODE DATE SLICER (6 MODES)
+         ================================================================ */
+      const dateState = {
+        mode: "between",
+        startIdx: 0,
+        endIdx: 23,
+        afterIdx: 12,
+        beforeIdx: 15,
+        relativeN: 6,
+        selectedSet: new Set(superstoreMonthly.map((d) => d.idx))
+      };
+
+      function getSelectedDateIndices() {
+        if (dateState.mode === "between") {
+          const lo = Math.min(dateState.startIdx, dateState.endIdx);
+          const hi = Math.max(dateState.startIdx, dateState.endIdx);
+          return new Set(superstoreMonthly.filter((d) => d.idx >= lo && d.idx <= hi).map((d) => d.idx));
+        }
+        if (dateState.mode === "after") {
+          return new Set(superstoreMonthly.filter((d) => d.idx >= dateState.afterIdx).map((d) => d.idx));
+        }
+        if (dateState.mode === "before") {
+          return new Set(superstoreMonthly.filter((d) => d.idx <= dateState.beforeIdx).map((d) => d.idx));
+        }
+        if (dateState.mode === "relative") {
+          const lo = Math.max(0, 24 - dateState.relativeN);
+          return new Set(superstoreMonthly.filter((d) => d.idx >= lo).map((d) => d.idx));
+        }
+        return dateState.selectedSet;
+      }
+
+      function buildMonthSelect(id, selectedIdx, onChange) {
+        const sel = document.createElement("select");
+        sel.id = id;
+        sel.className = "field-input";
+        superstoreMonthly.forEach((m) => {
+          const opt = document.createElement("option");
+          opt.value = String(m.idx);
+          opt.textContent = m.label;
+          if (m.idx === selectedIdx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", () => onChange(Number(sel.value)));
+        return sel;
+      }
+
+      function renderDateModeControls() {
+        const host = document.getElementById("date-mode-controls");
+        host.replaceChildren();
+
+        if (dateState.mode === "between") {
+          const row = document.createElement("div");
+          row.className = "date-inputs-row";
+
+          const l1 = document.createElement("label");
+          l1.className = "field-label";
+          const s1 = document.createElement("span");
+          s1.textContent = "Start Month";
+          l1.append(s1, buildMonthSelect("ds-between-start", dateState.startIdx, (v) => { dateState.startIdx = v; renderDateTab(); }));
+
+          const l2 = document.createElement("label");
+          l2.className = "field-label";
+          const s2 = document.createElement("span");
+          s2.textContent = "End Month";
+          l2.append(s2, buildMonthSelect("ds-between-end", dateState.endIdx, (v) => { dateState.endIdx = v; renderDateTab(); }));
+
+          const qRow = document.createElement("div");
+          qRow.className = "pill-row";
+          [["Full 2023–2024", 0, 23], ["FY 2023", 0, 11], ["FY 2024", 12, 23], ["H2 2024", 18, 23]].forEach(([lbl, a, b]) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn--sm";
+            btn.textContent = lbl;
+            btn.addEventListener("click", () => {
+              dateState.startIdx = a;
+              dateState.endIdx = b;
+              renderDateModeControls();
+              renderDateTab();
+            });
+            qRow.appendChild(btn);
+          });
+
+          row.append(l1, l2, qRow);
+          host.appendChild(row);
+        } else if (dateState.mode === "after") {
+          const row = document.createElement("div");
+          row.className = "date-inputs-row";
+          const l1 = document.createElement("label");
+          l1.className = "field-label";
+          const s1 = document.createElement("span");
+          s1.textContent = "On or After Month";
+          l1.append(s1, buildMonthSelect("ds-after", dateState.afterIdx, (v) => { dateState.afterIdx = v; renderDateTab(); }));
+          row.appendChild(l1);
+          host.appendChild(row);
+        } else if (dateState.mode === "before") {
+          const row = document.createElement("div");
+          row.className = "date-inputs-row";
+          const l1 = document.createElement("label");
+          l1.className = "field-label";
+          const s1 = document.createElement("span");
+          s1.textContent = "On or Before Month";
+          l1.append(s1, buildMonthSelect("ds-before", dateState.beforeIdx, (v) => { dateState.beforeIdx = v; renderDateTab(); }));
+          row.appendChild(l1);
+          host.appendChild(row);
+        } else if (dateState.mode === "relative") {
+          const row = document.createElement("div");
+          row.className = "date-inputs-row";
+          const lbl = document.createElement("span");
+          lbl.style.fontSize = "0.84rem";
+          lbl.style.fontWeight = "600";
+          lbl.textContent = "Relative to Anchor (Dec 2024):";
+          const pills = document.createElement("div");
+          pills.className = "pill-row";
+          [3, 6, 9, 12, 18, 24].forEach((n) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chip-btn";
+            btn.textContent = `Last ${n} Months`;
+            btn.setAttribute("aria-pressed", String(dateState.relativeN === n));
+            btn.addEventListener("click", () => {
+              dateState.relativeN = n;
+              renderDateModeControls();
+              renderDateTab();
+            });
+            pills.appendChild(btn);
+          });
+          row.append(lbl, pills);
+          host.appendChild(row);
+        } else if (dateState.mode === "tiles") {
+          const top = document.createElement("div");
+          top.className = "pill-row";
+          top.style.marginBottom = "0.6rem";
+          [["All 24", () => superstoreMonthly.map((d) => d.idx)], ["Q4 Peak (Oct–Dec)", () => superstoreMonthly.filter((d) => d.month >= 10).map((d) => d.idx)], ["Clear", () => []]].forEach(([lbl, fn]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn btn--sm";
+            b.textContent = lbl;
+            b.addEventListener("click", () => {
+              dateState.selectedSet = new Set(fn());
+              renderDateModeControls();
+              renderDateTab();
+            });
+            top.appendChild(b);
+          });
+          const grid = document.createElement("div");
+          grid.className = "tiles-grid";
+          superstoreMonthly.forEach((m) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "tile-btn";
+            b.textContent = m.shortLabel;
+            b.setAttribute("aria-pressed", String(dateState.selectedSet.has(m.idx)));
+            b.addEventListener("click", () => {
+              if (dateState.selectedSet.has(m.idx)) dateState.selectedSet.delete(m.idx);
+              else dateState.selectedSet.add(m.idx);
+              b.setAttribute("aria-pressed", String(dateState.selectedSet.has(m.idx)));
+              renderDateTab();
+            });
+            grid.appendChild(b);
+          });
+          host.append(top, grid);
+        } else if (dateState.mode === "list") {
+          const top = document.createElement("div");
+          top.className = "pill-row";
+          top.style.marginBottom = "0.6rem";
+          [["Select All", () => superstoreMonthly.map((d) => d.idx)], ["2024 Only", () => superstoreMonthly.filter((d) => d.year === 2024).map((d) => d.idx)], ["Clear", () => []]].forEach(([lbl, fn]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn btn--sm";
+            b.textContent = lbl;
+            b.addEventListener("click", () => {
+              dateState.selectedSet = new Set(fn());
+              renderDateModeControls();
+              renderDateTab();
+            });
+            top.appendChild(b);
+          });
+          const list = document.createElement("div");
+          list.className = "list-scroll";
+          superstoreMonthly.forEach((m) => {
+            const lbl = document.createElement("label");
+            lbl.className = "check-item";
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = dateState.selectedSet.has(m.idx);
+            cb.addEventListener("change", () => {
+              if (cb.checked) dateState.selectedSet.add(m.idx);
+              else dateState.selectedSet.delete(m.idx);
+              renderDateTab();
+            });
+            const sp = document.createElement("span");
+            sp.textContent = m.label;
+            lbl.append(cb, sp);
+            list.appendChild(lbl);
+          });
+          host.append(top, list);
+        }
+      }
+
+      function renderDateTab() {
+        const selected = getSelectedDateIndices();
+        const activeRows = superstoreMonthly.filter((d) => selected.has(d.idx));
+        const totalSales = d3.sum(activeRows, (d) => d.sales);
+        const totalProfit = d3.sum(activeRows, (d) => d.profit);
+        const totalOrders = d3.sum(activeRows, (d) => d.orders);
+        const avgMonthly = activeRows.length ? totalSales / activeRows.length : 0;
+
+        let pillText = "0 months selected";
+        if (activeRows.length > 0) {
+          pillText = `${dateState.mode.toUpperCase()}: ${activeRows[0].shortLabel} – ${activeRows[activeRows.length - 1].shortLabel} (${activeRows.length} mo)`;
+        }
+        document.getElementById("date-active-pill").textContent = pillText;
+
+        document.getElementById("date-kpis").replaceChildren(
+          makeKpiCard("Filtered Sales", fmtCurrency(totalSales), `${activeRows.length} of 24 months`),
+          makeKpiCard("Filtered Profit", fmtCurrency(totalProfit), `Margin: ${fmtPct(totalSales ? totalProfit / totalSales : 0)}`, "good"),
+          makeKpiCard("Avg Monthly Sales", fmtCurrency(avgMonthly), `${fmtInt(totalOrders)} orders in window`),
+          makeKpiCard("Active Slicer Mode", dateState.mode.charAt(0).toUpperCase() + dateState.mode.slice(1), "Cross-filtering monthly combo chart")
+        );
+
+        const svg = d3.select("#date-combo-chart");
+        svg.selectAll("*").remove();
+        const width = 1040;
+        const height = 360;
+        const m = { top: 20, right: 64, bottom: 54, left: 68 };
+        const iw = width - m.left - m.right;
+        const ih = height - m.top - m.bottom;
+        svg.attr("viewBox", `0 0 ${width} ${height}`);
+        const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+        const x = d3.scaleBand().domain(superstoreMonthly.map((d) => d.shortLabel)).range([0, iw]).padding(0.24);
+        const ySales = d3.scaleLinear().domain([0, d3.max(superstoreMonthly, (d) => d.sales) * 1.12]).nice().range([ih, 0]);
+        const yProfit = d3.scaleLinear().domain([0, d3.max(superstoreMonthly, (d) => d.profit) * 1.25]).nice().range([ih, 0]);
+
+        g.append("g").selectAll("line").data(ySales.ticks(5)).join("line").attr("class", "grid-line").attr("x1", 0).attr("x2", iw).attr("y1", (d) => ySales(d)).attr("y2", (d) => ySales(d));
+        g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x)).selectAll("text").attr("transform", "rotate(-35)").style("text-anchor", "end");
+        g.append("g").attr("class", "axis").call(d3.axisLeft(ySales).ticks(5).tickFormat(d3.format("$.2s")));
+        g.append("g").attr("class", "axis").attr("transform", `translate(${iw},0)`).call(d3.axisRight(yProfit).ticks(5).tickFormat(d3.format("$.2s")));
+
+        g.selectAll("rect.m-bar")
+          .data(superstoreMonthly)
+          .join("rect")
+          .attr("class", "m-bar")
+          .attr("x", (d) => x(d.shortLabel))
+          .attr("y", (d) => ySales(d.sales))
+          .attr("width", x.bandwidth())
+          .attr("height", (d) => ih - ySales(d.sales))
+          .attr("rx", 3)
+          .attr("fill", (d) => selected.has(d.idx) ? "#0284c7" : "#94a3b8")
+          .attr("opacity", (d) => selected.has(d.idx) ? 0.92 : 0.25)
+          .on("mousemove", (event, d) => {
+            showTooltip(event, d.label, [
+              ["Sales", fmtCurrency(d.sales)],
+              ["Profit", fmtCurrency(d.profit)],
+              ["Orders", fmtInt(d.orders)],
+              ["Slicer State", selected.has(d.idx) ? "Included" : "Filtered Out"]
+            ]);
+          })
+          .on("mouseleave", hideTooltip);
+
+        const line = d3.line().x((d) => x(d.shortLabel) + x.bandwidth() / 2).y((d) => yProfit(d.profit));
+        g.append("path").datum(superstoreMonthly).attr("fill", "none").attr("stroke", "#059669").attr("stroke-width", 2.5).attr("d", line);
+
+        g.selectAll("circle.p-dot")
+          .data(superstoreMonthly)
+          .join("circle")
+          .attr("cx", (d) => x(d.shortLabel) + x.bandwidth() / 2)
+          .attr("cy", (d) => yProfit(d.profit))
+          .attr("r", (d) => selected.has(d.idx) ? 4.2 : 2.5)
+          .attr("fill", (d) => selected.has(d.idx) ? "#059669" : "#94a3b8")
+          .attr("stroke", "var(--surface)")
+          .attr("stroke-width", 1.5);
+      }
+
+      document.querySelectorAll(".date-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dateState.mode = btn.dataset.mode;
+          document.querySelectorAll(".date-mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderDateModeControls();
+          renderDateTab();
+        });
+      });
+
+      document.getElementById("date-reset-btn").addEventListener("click", () => {
+        dateState.startIdx = 0;
+        dateState.endIdx = 23;
+        dateState.afterIdx = 0;
+        dateState.beforeIdx = 23;
+        dateState.relativeN = 24;
+        dateState.selectedSet = new Set(superstoreMonthly.map((d) => d.idx));
+        renderDateModeControls();
+        renderDateTab();
+      });
+      renderDateModeControls();
+
+      /* ================================================================
+         7. TAB 4: TELECOM BI UX & AREA | TIME TOGGLE (100% SYNTHETIC)
+         ================================================================ */
+      const telecomSynthetic = (() => {
+        // Completely synthetic Area A..F across M1..M6 and 2 synthetic billing arrangements
+        const areaSpecs = [
+          { area: "Area A", baseTotal: 42000, svcRate: 0.62, dataRate: 0.34, goalGrowthRatio: 0.30, goalPenPct: 0.38 },
+          { area: "Area B", baseTotal: 36500, svcRate: 0.71, dataRate: 0.44, goalGrowthRatio: 0.41, goalPenPct: 0.42 },
+          { area: "Area C", baseTotal: 51000, svcRate: 0.58, dataRate: 0.28, goalGrowthRatio: 0.35, goalPenPct: 0.40 },
+          { area: "Area D", baseTotal: 29500, svcRate: 0.78, dataRate: 0.49, goalGrowthRatio: 0.45, goalPenPct: 0.46 },
+          { area: "Area E", baseTotal: 38000, svcRate: 0.66, dataRate: 0.39, goalGrowthRatio: 0.38, goalPenPct: 0.40 },
+          { area: "Area F", baseTotal: 24000, svcRate: 0.74, dataRate: 0.52, goalGrowthRatio: 0.47, goalPenPct: 0.48 }
+        ];
+        const months = [
+          { id: "M1", q: "q1", scale: 0.90 },
+          { id: "M2", q: "q1", scale: 0.93 },
+          { id: "M3", q: "q1", scale: 0.96 },
+          { id: "M4", q: "q2", scale: 0.99 },
+          { id: "M5", q: "q2", scale: 1.02 },
+          { id: "M6", q: "q2", scale: 1.06 }
+        ];
+        const billings = [
+          { key: "standard", share: 0.68, dataBoost: 1.03 },
+          { key: "partner", share: 0.32, dataBoost: 0.94 }
+        ];
+        const rows = [];
+        areaSpecs.forEach((a, ai) => {
+          months.forEach((m, mi) => {
+            billings.forEach((b) => {
+              const totalPassings = Math.round(a.baseTotal * m.scale * b.share);
+              const serviceablePassings = Math.round(totalPassings * Math.min(0.92, a.svcRate + mi * 0.012));
+              const activeData = Math.round(serviceablePassings * Math.min(0.85, a.dataRate * b.dataBoost + mi * 0.011));
+              const activeVoice = Math.round(activeData * (0.28 + (ai % 3) * 0.04));
+              const passingsGoal = Math.round(serviceablePassings * a.goalGrowthRatio);
+              rows.push({
+                area: a.area,
+                month: m.id,
+                quarter: m.q,
+                billing: b.key,
+                totalPassings,
+                serviceablePassings,
+                activeData,
+                activeVoice,
+                passingsGoal,
+                goalPenPct: a.goalPenPct
+              });
+            });
+          });
+        });
+        return rows;
+      })();
+
+      const telecomState = {
+        dateWindow: "all",
+        billing: "all",
+        area: "all",
+        panels: { p1: "area", p2: "area", p3: "area" },
+        sortCol: "opportunityIndex",
+        sortAsc: false
+      };
+
+      // DAX SWITCH(TRUE(), ...) replica from telecom_penetration_measures.dax
+      function dynamicGoalMessage(getToGoal) {
+        if (getToGoal < 0) return `Goal exceeded by ${fmtInt(Math.abs(getToGoal))} passings`;
+        if (getToGoal > 0) return `${fmtInt(getToGoal)} passings needed to meet target`;
+        return "On target";
+      }
+
+      function aggregateTelecom(groupBy) {
+        const filtered = telecomSynthetic.filter((r) => {
+          const dOk = telecomState.dateWindow === "all" || (telecomState.dateWindow === "m6" ? r.month === "M6" : r.quarter === telecomState.dateWindow);
+          const bOk = telecomState.billing === "all" || r.billing === telecomState.billing;
+          const aOk = telecomState.area === "all" || r.area === telecomState.area;
+          return dOk && bOk && aOk;
+        });
+
+        const grouped = d3.rollups(
+          filtered,
+          (v) => {
+            const totalPassings = d3.sum(v, (d) => d.totalPassings);
+            const serviceablePassings = d3.sum(v, (d) => d.serviceablePassings);
+            const activeData = d3.sum(v, (d) => d.activeData);
+            const activeVoice = d3.sum(v, (d) => d.activeVoice);
+            const passingsGoal = d3.sum(v, (d) => d.passingsGoal);
+            const goalPct = d3.mean(v, (d) => d.goalPenPct) || 0;
+            const penPct = serviceablePassings ? activeData / serviceablePassings : 0;
+            const getToGoal = passingsGoal - activeData;
+            const surplus = getToGoal < 0 ? Math.abs(getToGoal) : 0;
+            const shortfall = getToGoal > 0 ? getToGoal : 0;
+            const variance = activeData - passingsGoal; // positive = surplus, negative = shortfall
+            const opportunityIndex = serviceablePassings - activeData;
+            return {
+              totalPassings, serviceablePassings, activeData, activeVoice,
+              passingsGoal, goalPct, penPct, getToGoal, surplus, shortfall,
+              variance, opportunityIndex, msg: dynamicGoalMessage(getToGoal)
+            };
+          },
+          (d) => d[groupBy]
+        ).map(([key, metrics]) => ({ key, ...metrics }));
+
+        return { filtered, grouped };
+      }
+
+      function renderTelecomTab() {
+        const { filtered } = aggregateTelecom("area");
+        const totPass = d3.sum(filtered, (d) => d.totalPassings);
+        const svcPass = d3.sum(filtered, (d) => d.serviceablePassings);
+        const actData = d3.sum(filtered, (d) => d.activeData);
+        const actVoice = d3.sum(filtered, (d) => d.activeVoice);
+        const goalTot = d3.sum(filtered, (d) => d.passingsGoal);
+        const oppIdx = svcPass - actData;
+        const getToGoal = goalTot - actData;
+        const svcPct = totPass ? svcPass / totPass : 0;
+        const dataPct = svcPass ? actData / svcPass : 0;
+        const voicePct = svcPass ? actVoice / svcPass : 0;
+
+        document.getElementById("telecom-kpis").replaceChildren(
+          makeKpiCard("Total Passings", fmtInt(totPass), "Synthetic footprint"),
+          makeKpiCard("Serviceable Passings", fmtInt(svcPass), `Serviceable Pen: ${fmtPct(svcPct)}`, "good"),
+          makeKpiCard("Active Data Services", fmtInt(actData), `Data Pen: ${fmtPct(dataPct)} · Increasing ▲`, "good"),
+          makeKpiCard("Opportunity Index", fmtInt(oppIdx), "Serviceable − Active Data", "warn"),
+          makeKpiCard("Active Voice Services", fmtInt(actVoice), `Voice Pen: ${fmtPct(voicePct)}`),
+          makeKpiCard("Goal Status", (getToGoal <= 0 ? "+" : "-") + fmtInt(Math.abs(getToGoal)), dynamicGoalMessage(getToGoal), getToGoal <= 0 ? "good" : "bad")
+        );
+
+        const byArea = aggregateTelecom("area").grouped.sort((a, b) => d3.ascending(a.key, b.key));
+        const byTime = aggregateTelecom("month").grouped.sort((a, b) => d3.ascending(a.key, b.key));
+
+        // Panel 1
+        document.getElementById("tp1-subtitle").textContent = telecomState.panels.p1 === "area" ? "View: Area comparison (Clustered Bar)" : "View: Monthly trend (Combo)";
+        renderTelecomPanel1(telecomState.panels.p1 === "area" ? byArea : byTime, telecomState.panels.p1);
+
+        // Panel 2
+        document.getElementById("tp2-subtitle").textContent = telecomState.panels.p2 === "area" ? "View: Area Data Pen % vs. Goal %" : "View: Monthly Pen % vs. Goal %";
+        renderTelecomPanel2(telecomState.panels.p2 === "area" ? byArea : byTime, telecomState.panels.p2);
+
+        // Panel 3
+        document.getElementById("tp3-subtitle").textContent = telecomState.panels.p3 === "area" ? "View: Area Surplus (+) / Shortfall (-)" : "View: Monthly Surplus (+) / Shortfall (-)";
+        renderTelecomPanel3(telecomState.panels.p3 === "area" ? byArea : byTime, telecomState.panels.p3);
+
+        // Table
+        const tableRows = [...byArea].sort((a, b) => telecomState.sortAsc ? d3.ascending(a[telecomState.sortCol], b[telecomState.sortCol]) : d3.descending(a[telecomState.sortCol], b[telecomState.sortCol]));
+        const tbody = document.getElementById("telecom-tbody");
+        tbody.replaceChildren();
+
+        tableRows.forEach((r) => {
+          const tr = document.createElement("tr");
+          if (telecomState.area === r.key) tr.className = "row-selected";
+
+          const statusText = r.getToGoal < 0 ? "Over Goal" : (r.getToGoal > 0 ? "Under Goal" : "On Target");
+          const statusCls = r.getToGoal < 0 ? "good" : (r.getToGoal > 0 ? "bad" : "warn");
+
+          [
+            r.key,
+            fmtInt(r.totalPassings),
+            fmtInt(r.serviceablePassings),
+            fmtInt(r.activeData),
+            fmtPct(r.penPct),
+            fmtPct(r.goalPct),
+            fmtInt(r.opportunityIndex),
+            (r.variance >= 0 ? "+" : "") + fmtInt(r.variance)
+          ].forEach((val, idx) => {
+            const td = document.createElement("td");
+            td.textContent = val;
+            if (idx === 0) td.style.fontWeight = "700";
+            tr.appendChild(td);
+          });
+
+          const tdStatus = document.createElement("td");
+          const pill = document.createElement("span");
+          pill.className = `status-pill status-pill--${statusCls}`;
+          pill.textContent = statusText;
+          tdStatus.appendChild(pill);
+          tr.appendChild(tdStatus);
+
+          tr.addEventListener("click", () => {
+            telecomState.area = telecomState.area === r.key ? "all" : r.key;
+            document.getElementById("telecom-area-select").value = telecomState.area;
+            renderTelecomTab();
+          });
+          tr.addEventListener("mousemove", (event) => {
+            showTooltip(event, `${r.key} (Synthetic)`, [
+              ["Serviceable Passings", fmtInt(r.serviceablePassings)],
+              ["Active Data Services", fmtInt(r.activeData)],
+              ["Passings Goal", fmtInt(r.passingsGoal)],
+              ["Opportunity Index", fmtInt(r.opportunityIndex)]
+            ], r.msg);
+          });
+          tr.addEventListener("mouseleave", hideTooltip);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderTelecomPanel1(data, mode) {
+        const svg = d3.select("#telecom-chart-1");
+        svg.selectAll("*").remove();
+        const w = 390, h = 250, m = { top: 18, right: 16, bottom: 34, left: 62 };
+        const iw = w - m.left - m.right, ih = h - m.top - m.bottom;
+        svg.attr("viewBox", `0 0 ${w} ${h}`);
+        const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+        if (mode === "area") {
+          const x = d3.scaleLinear().domain([0, d3.max(data, (d) => d.serviceablePassings) * 1.12 || 1]).nice().range([0, iw]);
+          const y = d3.scaleBand().domain(data.map((d) => d.key)).range([0, ih]).padding(0.28);
+          g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(4).tickFormat(d3.format(".2s")));
+          g.append("g").attr("class", "axis").call(d3.axisLeft(y));
+
+          const rows = g.selectAll("g.t1r").data(data).join("g").attr("transform", (d) => `translate(0,${y(d.key)})`);
+          rows.append("rect").attr("x", 0).attr("y", 0).attr("height", y.bandwidth()).attr("width", (d) => x(d.serviceablePassings)).attr("fill", "#0284c7").attr("opacity", 0.32).attr("rx", 3);
+          rows.append("rect").attr("x", 0).attr("y", y.bandwidth() * 0.22).attr("height", y.bandwidth() * 0.56).attr("width", (d) => x(d.activeData)).attr("fill", "#0284c7").attr("rx", 3);
+          rows.append("line").attr("x1", (d) => x(d.passingsGoal)).attr("x2", (d) => x(d.passingsGoal)).attr("y1", -2).attr("y2", y.bandwidth() + 2).attr("stroke", "#ef4444").attr("stroke-width", 2.5);
+          rows.append("rect").attr("x", 0).attr("y", 0).attr("width", iw).attr("height", y.bandwidth()).attr("fill", "transparent")
+            .on("mousemove", (ev, d) => showTooltip(ev, d.key, [["Serviceable", fmtInt(d.serviceablePassings)], ["Active Data", fmtInt(d.activeData)], ["Goal", fmtInt(d.passingsGoal)]], d.msg))
+            .on("mouseleave", hideTooltip);
+        } else {
+          const x = d3.scaleBand().domain(data.map((d) => d.key)).range([0, iw]).padding(0.28);
+          const y = d3.scaleLinear().domain([0, d3.max(data, (d) => d.serviceablePassings) * 1.12 || 1]).nice().range([ih, 0]);
+          g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x));
+          g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(4).tickFormat(d3.format(".2s")));
+
+          g.selectAll("rect.svc").data(data).join("rect")
+            .attr("x", (d) => x(d.key)).attr("y", (d) => y(d.serviceablePassings))
+            .attr("width", x.bandwidth()).attr("height", (d) => ih - y(d.serviceablePassings))
+            .attr("fill", "#0284c7").attr("opacity", 0.32).attr("rx", 3);
+
+          const line = d3.line().x((d) => x(d.key) + x.bandwidth() / 2).y((d) => y(d.activeData));
+          g.append("path").datum(data).attr("fill", "none").attr("stroke", "#0284c7").attr("stroke-width", 2.5).attr("d", line);
+          g.selectAll("circle.t1d").data(data).join("circle")
+            .attr("cx", (d) => x(d.key) + x.bandwidth() / 2).attr("cy", (d) => y(d.activeData)).attr("r", 4)
+            .attr("fill", "#0284c7")
+            .on("mousemove", (ev, d) => showTooltip(ev, d.key, [["Serviceable", fmtInt(d.serviceablePassings)], ["Active Data", fmtInt(d.activeData)], ["Goal", fmtInt(d.passingsGoal)]], d.msg))
+            .on("mouseleave", hideTooltip);
+        }
+      }
+
+      function renderTelecomPanel2(data, mode) {
+        const svg = d3.select("#telecom-chart-2");
+        svg.selectAll("*").remove();
+        const w = 390, h = 250, m = { top: 18, right: 16, bottom: 34, left: 62 };
+        const iw = w - m.left - m.right, ih = h - m.top - m.bottom;
+        svg.attr("viewBox", `0 0 ${w} ${h}`);
+        const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+        if (mode === "area") {
+          const x = d3.scaleLinear().domain([0, 0.75]).range([0, iw]);
+          const y = d3.scaleBand().domain(data.map((d) => d.key)).range([0, ih]).padding(0.28);
+          g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(4).tickFormat(d3.format(".0%")));
+          g.append("g").attr("class", "axis").call(d3.axisLeft(y));
+
+          const rows = g.selectAll("g.t2r").data(data).join("g").attr("transform", (d) => `translate(0,${y(d.key)})`);
+          rows.append("rect").attr("x", 0).attr("y", y.bandwidth() * 0.15).attr("height", y.bandwidth() * 0.7)
+            .attr("width", (d) => x(d.penPct)).attr("fill", (d) => d.penPct >= d.goalPct ? "var(--good)" : "#6366f1").attr("rx", 3);
+          rows.append("line").attr("x1", (d) => x(d.goalPct)).attr("x2", (d) => x(d.goalPct)).attr("y1", -2).attr("y2", y.bandwidth() + 2).attr("stroke", "#ef4444").attr("stroke-width", 2.5);
+          rows.append("rect").attr("x", 0).attr("y", 0).attr("width", iw).attr("height", y.bandwidth()).attr("fill", "transparent")
+            .on("mousemove", (ev, d) => showTooltip(ev, d.key, [["Data Pen %", fmtPct(d.penPct)], ["Goal Pen %", fmtPct(d.goalPct)], ["Gap", fmtPct(d.goalPct - d.penPct)]], d.msg))
+            .on("mouseleave", hideTooltip);
+        } else {
+          const x = d3.scaleBand().domain(data.map((d) => d.key)).range([0, iw]).padding(0.28);
+          const y = d3.scaleLinear().domain([0, 0.75]).range([ih, 0]);
+          g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x));
+          g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(4).tickFormat(d3.format(".0%")));
+
+          g.selectAll("rect.p2b").data(data).join("rect")
+            .attr("x", (d) => x(d.key)).attr("y", (d) => y(d.penPct))
+            .attr("width", x.bandwidth()).attr("height", (d) => ih - y(d.penPct))
+            .attr("fill", "#6366f1").attr("rx", 3)
+            .on("mousemove", (ev, d) => showTooltip(ev, d.key, [["Data Pen %", fmtPct(d.penPct)], ["Goal Pen %", fmtPct(d.goalPct)]], d.msg))
+            .on("mouseleave", hideTooltip);
+
+          const gLine = d3.line().x((d) => x(d.key) + x.bandwidth() / 2).y((d) => y(d.goalPct));
+          g.append("path").datum(data).attr("fill", "none").attr("stroke", "#ef4444").attr("stroke-width", 2.2).attr("stroke-dasharray", "5 3").attr("d", gLine);
+        }
+      }
+
+      function renderTelecomPanel3(data, mode) {
+        const svg = d3.select("#telecom-chart-3");
+        svg.selectAll("*").remove();
+        const w = 390, h = 250, m = { top: 18, right: 16, bottom: 34, left: 62 };
+        const iw = w - m.left - m.right, ih = h - m.top - m.bottom;
+        svg.attr("viewBox", `0 0 ${w} ${h}`);
+        const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+        const ext = d3.max(data, (d) => Math.abs(d.variance)) || 1000;
+
+        if (mode === "area") {
+          const x = d3.scaleLinear().domain([-ext * 1.15, ext * 1.15]).nice().range([0, iw]);
+          const y = d3.scaleBand().domain(data.map((d) => d.key)).range([0, ih]).padding(0.28);
+          g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(4).tickFormat(d3.format("+.2s")));
+          g.append("g").attr("class", "axis").call(d3.axisLeft(y));
+          g.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 0).attr("y2", ih).attr("stroke", "var(--text-muted)").attr("stroke-width", 1.5);
+
+          g.selectAll("rect.p3b").data(data).join("rect")
+            .attr("x", (d) => d.variance >= 0 ? x(0) : x(d.variance))
+            .attr("y", (d) => y(d.key) + y.bandwidth() * 0.15)
+            .attr("width", (d) => Math.max(2, Math.abs(x(d.variance) - x(0))))
+            .attr("height", y.bandwidth() * 0.7)
+            .attr("fill", (d) => d.variance >= 0 ? "var(--good)" : "var(--bad)")
+            .attr("rx", 3)
+            .on("mousemove", (ev, d) => showTooltip(ev, d.key, [["Goal Variance", (d.variance >= 0 ? "+" : "") + fmtInt(d.variance)], ["Opportunity Index", fmtInt(d.opportunityIndex)]], d.msg))
+            .on("mouseleave", hideTooltip);
+        } else {
+          const x = d3.scaleBand().domain(data.map((d) => d.key)).range([0, iw]).padding(0.28);
+          const y = d3.scaleLinear().domain([-ext * 1.15, ext * 1.15]).nice().range([ih, 0]);
+          g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x));
+          g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("+.2s")));
+          g.append("line").attr("x1", 0).attr("x2", iw).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "var(--text-muted)").attr("stroke-width", 1.5);
+
+          g.selectAll("rect.p3t").data(data).join("rect")
+            .attr("x", (d) => x(d.key))
+            .attr("y", (d) => d.variance >= 0 ? y(d.variance) : y(0))
+            .attr("width", x.bandwidth())
+            .attr("height", (d) => Math.max(2, Math.abs(y(d.variance) - y(0))))
+            .attr("fill", (d) => d.variance >= 0 ? "var(--good)" : "var(--bad)")
+            .attr("rx", 3)
+            .on("mousemove", (ev, d) => showTooltip(ev, d.key, [["Goal Variance", (d.variance >= 0 ? "+" : "") + fmtInt(d.variance)], ["Opportunity Index", fmtInt(d.opportunityIndex)]], d.msg))
+            .on("mouseleave", hideTooltip);
+        }
+      }
+
+      document.querySelectorAll(".area-time-pill button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = btn.dataset.panel;
+          const v = btn.dataset.view;
+          telecomState.panels[p] = v;
+          document.querySelectorAll(`.area-time-pill button[data-panel="${p}"]`).forEach((b) => {
+            b.setAttribute("aria-pressed", String(b.dataset.view === v));
+          });
+          renderTelecomTab();
+        });
+      });
+
+      function setAllTelecomPanels(view) {
+        ["p1", "p2", "p3"].forEach((p) => {
+          telecomState.panels[p] = view;
+          document.querySelectorAll(`.area-time-pill button[data-panel="${p}"]`).forEach((b) => {
+            b.setAttribute("aria-pressed", String(b.dataset.view === view));
+          });
+        });
+        renderTelecomTab();
+      }
+      document.getElementById("telecom-all-area").addEventListener("click", () => setAllTelecomPanels("area"));
+      document.getElementById("telecom-all-time").addEventListener("click", () => setAllTelecomPanels("time"));
+
+      document.getElementById("telecom-date-select").addEventListener("change", (e) => { telecomState.dateWindow = e.target.value; renderTelecomTab(); });
+      document.getElementById("telecom-billing-select").addEventListener("change", (e) => { telecomState.billing = e.target.value; renderTelecomTab(); });
+      document.getElementById("telecom-area-select").addEventListener("change", (e) => { telecomState.area = e.target.value; renderTelecomTab(); });
+      document.getElementById("telecom-clear-area").addEventListener("click", () => {
+        telecomState.area = "all";
+        document.getElementById("telecom-area-select").value = "all";
+        renderTelecomTab();
+      });
+
+      document.querySelectorAll("#telecom-table .sort-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const col = btn.dataset.tcol;
+          if (telecomState.sortCol === col) telecomState.sortAsc = !telecomState.sortAsc;
+          else { telecomState.sortCol = col; telecomState.sortAsc = false; }
+          renderTelecomTab();
+        });
+      });
+
+      /* ================================================================
+         8. ACTIVE RENDER DISPATCH
+         ================================================================ */
+      function renderActiveTab() {
+        if (activeTabId === "tab-toggle") renderToggleTab();
+        else if (activeTabId === "tab-bullet") renderBulletTab();
+        else if (activeTabId === "tab-date") renderDateTab();
+        else if (activeTabId === "tab-telecom") renderTelecomTab();
+      }
+
+      renderActiveTab();
+    })();
+  </script>
+</body>
+</html>

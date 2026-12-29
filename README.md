@@ -27,6 +27,19 @@ This repository documents **one connected BI engineering journey** across two co
 
 ---
 
+## Live Interactive Showcase (GitHub Pages)
+
+- **Showcase URL (once GitHub Pages is enabled):** `https://harshded.github.io/PowerBI-Custom-Visuals-and-Telecom-BI/`
+- **Source file:** [`docs/index.html`](docs/index.html) (self-contained HTML5 + CSS + D3.js v7 interactive showcase covering the 2-Way/3-Way Toggle Button Slicer, Bullet Chart, 6-mode Multi-Mode Date Slicer, and Telecom BI `Area | Time` UX replica)
+- **Enable GitHub Pages:** In the GitHub repository, open **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
+- **Local preview:**
+  ```bash
+  python -m http.server 8000 --directory docs
+  ```
+- **Feasibility & NDA note:** Because client `.pbix` files and datasets are excluded under NDA and Power BI student tenants disable *Publish to Web*, the D3.js custom visuals and Telecom BI UX patterns are showcased via static GitHub Pages using generic **Superstore sample data** and **100% synthetic placeholder rollout data (`Area A`–`Area F`)**.
+
+---
+
 ## Workstream 01 — Enterprise Telecom Penetration Dashboard
 
 **Objective:** Transform SQL Server rollout data into an interactive reporting experience that helps telecom stakeholders examine service penetration, identify opportunity gaps, monitor targets and compare geographic performance with monthly trends.
@@ -142,6 +155,7 @@ PowerBI-Custom-Visuals-and-Telecom-BI/
 ├── dax/
 │   └── telecom_penetration_measures.dax         # Anonymized DAX measure suite
 ├── docs/
+│   ├── index.html                               # Interactive D3.js v7 GitHub Pages showcase
 │   ├── telecom_penetration_bi_case_study.md     # 7-page architecture, 10 bookmarks, mobile & ER diagram
 │   ├── custom_visuals_architecture_and_qa.md    # SDK patterns, QA summary & honest constraints
 │   └── gemini_notebook_upload_pack.md           # Grounded interview/review upload pack
