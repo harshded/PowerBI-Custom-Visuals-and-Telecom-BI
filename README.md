@@ -29,7 +29,7 @@ This repository documents **one connected BI engineering journey** across two co
 
 ## Live Interactive Showcase (GitHub Pages)
 
-- **Showcase URL (once GitHub Pages is enabled):** `https://harshded.github.io/PowerBI-Custom-Visuals-and-Telecom-BI/`
+- **Showcase URL :** [`https://harshded.github.io/PowerBI-Custom-Visuals-and-Telecom-BI`]('https://harshded.github.io/PowerBI-Custom-Visuals-and-Telecom-BI')
 - **Source file:** [`docs/index.html`](docs/index.html) (self-contained HTML5 + CSS + D3.js v7 interactive showcase covering the 2-Way/3-Way Toggle Button Slicer, Bullet Chart, 6-mode Multi-Mode Date Slicer, and Telecom BI `Area | Time` UX replica)
 - **Enable GitHub Pages:** In the GitHub repository, open **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
 - **Local preview:**
