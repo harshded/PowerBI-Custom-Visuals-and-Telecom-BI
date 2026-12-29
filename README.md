@@ -22,12 +22,19 @@ Full ER diagram, 7-page breakdown, 6-button bookmark state diagram, mobile overr
 
 ### Dashboard Showcase (Sample Rollout Dataset — Pure Canvas)
 
-| Time View (`Area \| Time` Pill Toggle, `Opportunity Index`, Trend Icons ▲/●) | Area Comparison View (Target Overlap Bars & `Goal Status` KPIs) |
+| Time View (`Area \| Time` Pill Toggle, `Penetration Potential`) | Area Comparison View (Target Overlap Bars & `Goal Status` KPIs) |
 | :---: | :---: |
 | ![Penetration Dashboard Time View](assets/00d_penetration_dashboard_time_view.png) | ![Penetration Dashboard Area View](assets/00e_penetration_dashboard_area_view.png) |
 
+| Time View (`Area` Slide Toggle, `Opportunity Index`) | Area Comparison View (`Time` Slide Toggle & `Goal Status` KPIs) |
+| :---: | :---: |
+| ![Penetration Dashboard Time View](assets/00d_penetration_dashboard_time_view1.png) | ![Penetration Dashboard Area View](assets/00e_penetration_dashboard_area_view1.png) |
+
 ### Approved UX Wireframe Blueprint (Designed Day 16, Approved Day 17)
 ![Approved Penetration Dashboard Wireframe](assets/00_penetration_dashboard_wireframe.png)
+
+### Original Telecom BI Penetration Dashboard Report Demo Version
+![Original Telecom BI Penetration Dashboard Report Demo Version ](assets/00_penetration_dashboard.png)
 
 ### Business Use Case — How It Helps Telecom Clients Make Faster Decisions
 Fiber/broadband operators invest heavily in laying network infrastructure ("passings"), yet capital sits idle until serviceable homes convert into paying data/voice subscribers. This dashboard turns raw SQL Server rollout tables into **four direct operational actions**:
