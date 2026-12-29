@@ -1,0 +1,75 @@
+// =====================================================================
+// Enterprise Telecom Penetration Dashboard — Anonymized DAX Measure Suite
+// Source: Sanitized documentation of star-schema BI measures
+// Tables: FactAreaPassingsPenetration, DimCabinetReference, DimPassingsGoal
+// Note: Generic placeholder table names used to preserve client NDA.
+// =====================================================================
+
+// --- Baseline Volume Measures ---
+Total Passings =
+SUM ( FactAreaPassingsPenetration[TotalPassings] )
+
+Serviceable Passings =
+SUM ( FactAreaPassingsPenetration[ServiceablePassings] )
+
+Active Data Services =
+SUM ( FactAreaPassingsPenetration[ActiveDataServices] )
+
+Active Voice Services =
+SUM ( FactAreaPassingsPenetration[ActiveVoiceServices] )
+
+// --- Penetration & Take-Rate Percentages ---
+Serviceable Penetration % =
+DIVIDE ( [Serviceable Passings], [Total Passings], 0 )
+
+Data Penetration % =
+DIVIDE ( [Active Data Services], [Serviceable Passings], 0 )
+
+Voice Penetration % =
+DIVIDE ( [Active Voice Services], [Serviceable Passings], 0 )
+
+// --- Goal Mapping via TREATAS (Cross-Grain Target Lookup) ---
+Data Penetration Goal % =
+CALCULATE (
+    AVERAGE ( DimPassingsGoal[PenetrationGoalPct] ),
+    TREATAS (
+        VALUES ( FactAreaPassingsPenetration[PassingMonthArea] ),
+        DimPassingsGoal[PassingGoalMonthArea]
+    )
+)
+
+Serviceable Passings Goal =
+CALCULATE (
+    SUM ( DimPassingsGoal[PassingsGrowthCountGoal] ),
+    TREATAS (
+        VALUES ( FactAreaPassingsPenetration[PassingMonthArea] ),
+        DimPassingsGoal[PassingGoalMonthArea]
+    )
+)
+
+// --- Goal Variance & Opportunity KPIs ---
+Get to Goal =
+[Serviceable Passings Goal] - [Active Data Services]
+
+Goal Surplus =
+IF ( [Get to Goal] < 0, ABS ( [Get to Goal] ), 0 )
+
+Goal Shortfall =
+IF ( [Get to Goal] > 0, [Get to Goal], 0 )
+
+Opportunity Index =
+[Serviceable Passings] - [Active Data Services]
+
+Service Penetration Gap =
+[Data Penetration Goal %] - [Data Penetration %]
+
+// --- Dynamic Contextual Messaging (Report-Page Tooltip: Tooltip_GoalStatus) ---
+Dynamic Goal Message =
+SWITCH (
+    TRUE (),
+    [Get to Goal] < 0,
+        "Goal exceeded by " & FORMAT ( ABS ( [Get to Goal] ), "#,0" ) & " passings",
+    [Get to Goal] > 0,
+        FORMAT ( [Get to Goal], "#,0" ) & " passings needed to meet target",
+    "On target"
+)

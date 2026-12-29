@@ -6,6 +6,7 @@ Use this safe, anonymized upload pack for BI Developer / Power BI SDK / DAX inte
 - [ ] `README.md`
 - [ ] `docs/telecom_penetration_bi_case_study.md`
 - [ ] `docs/custom_visuals_architecture_and_qa.md`
+- [ ] `dax/telecom_penetration_measures.dax`
 - [ ] `visuals/toggle-button-slicer/README.md`
 - [ ] `visuals/bullet-chart/README.md`
 - [ ] `visuals/multi-mode-date-slicer/README.md`
