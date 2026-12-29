@@ -1,96 +1,131 @@
 # Enterprise Telecom BI Redesign & Power BI Custom Visuals Suite
 
-> **Role & Internship Context:** Business Intelligence & Custom Visual R&D Intern at **AAITCS Pvt. Ltd., Pune** (9 June – 8 August 2025) — **Individual Development & Dashboard Redesign** by Harshad Malgonde.  
-> **Recognition:** Earned direct appreciation from visiting US client stakeholders and resulted in a **full-time pre-placement offer on 29 July 2025** *(deferred/declined solely due to full-time MBA program requirements)*.  
-> **NDA & Privacy Notice:** Client brand name and original `.pbix` files are excluded. Telecom dashboard screenshots below are cropped to the pure report canvas (sample/simulated rollout dataset, zero client branding), and all custom-visual demos use generic **Superstore sample data**.
+**An end-to-end Business Intelligence engineering portfolio project** covering enterprise telecom dashboard redesign, decision-focused DAX, and the development of three Power BI custom visuals.
+
+> **Developer:** Harshad Malgonde  
+> **Internship:** Business Intelligence & Custom Visual R&D Intern, AAITCS Pvt. Ltd., Pune  
+> **Internship period:** 9 June – 8 August 2025  
+> **Recognition:** Received direct appreciation from visiting US client stakeholders and a full-time pre-placement offer on 29 July 2025. The offer was deferred/declined solely because of full-time MBA programme requirements.  
+> **NDA & privacy:** Client branding and original `.pbix` files are intentionally excluded. Telecom dashboard screenshots show only the report canvas using a sample/simulated rollout dataset, without client branding. Custom-visual demonstrations use generic Superstore sample data.
 
 ---
 
-## Overview
+## Project at a glance
 
-This repository captures **one cohesive BI engineering journey** across two connected workstreams:
-1. **Workstream 1 — Enterprise Telecom Penetration Dashboard Redesign (Anonymized Case Study + DAX):** End-to-end SQL Server (`SSMS`) → Power Query ETL → Star-Schema Power BI report featuring **7 iterative pages**, **10 bookmarks**, **6 independent per-panel dynamic toggle buttons**, **custom image toggles**, **Bullet Charts**, **`advancedSlicerVisual`**, **report-page hover tooltip**, **mobile-responsive layout**, and **`TREATAS()` / `Opportunity Index` DAX** — delivered **5 days ahead of a 10-day deadline**.
-2. **Workstream 2 — 3 Power BI Custom Visuals (TypeScript + D3.js v7 SDK Source):** Managing 10+ bookmarks for view toggles and hitting Deneb record limits directly inspired building **3 standalone `pbiviz` custom visuals**: `Toggle Button Slicer` (2-Way/3-Way), `Bullet Chart`, and an 8-mode `Multi-Mode Date Slicer`.
+This repository documents **one connected BI engineering journey** across two complementary workstreams: enterprise dashboard engineering and custom visual R&D.
 
-**Core Stack:** Power BI Desktop · DAX (`TREATAS`, `SWITCH`) · SQL Server / SSMS · Power Query · Bookmarks & Action Buttons · Mobile Layouts · TypeScript 5.5 · D3.js v7 · Power BI Visuals API (`5.3`–`5.11`) · `powerbi-models`
+| Workstream | Focus | Key deliverables |
+|---|---|---|
+| **01 — Telecom Penetration Dashboard** | SQL Server data preparation, Power Query ETL, star-schema modelling, DAX, interactive reporting and mobile layout | An anonymized Power BI dashboard redesign with 7 iterative pages, 10 bookmarks, 6 independent panel toggles, tooltips and mobile-responsive views |
+| **02 — Power BI Custom Visuals** | TypeScript, D3.js v7 and the Power BI Custom Visuals SDK | Three standalone `pbiviz` visuals: Toggle Button Slicer, Bullet Chart and Multi-Mode Date Slicer |
+
+### Engineering stack
+
+- **Business intelligence:** Power BI Desktop, DAX, Power Query, bookmarks, action buttons, mobile layouts
+- **Data:** SQL Server, SQL Server Management Studio (SSMS), star-schema data modelling
+- **Custom visual development:** TypeScript 5.5, D3.js v7, Power BI Visuals API (`5.3`–`5.11`), `powerbi-models`, `pbiviz`
 
 ---
 
-## Workstream 1 — Enterprise Telecom Penetration Dashboard (Anonymized)
+## Workstream 01 — Enterprise Telecom Penetration Dashboard
 
-Full ER diagram, 7-page breakdown, 6-button bookmark state diagram, mobile overrides, and verified timeline: **[docs/telecom_penetration_bi_case_study.md](docs/telecom_penetration_bi_case_study.md)** · Standalone DAX suite: **[dax/telecom_penetration_measures.dax](dax/telecom_penetration_measures.dax)**
+**Objective:** Transform SQL Server rollout data into an interactive reporting experience that helps telecom stakeholders examine service penetration, identify opportunity gaps, monitor targets and compare geographic performance with monthly trends.
 
-### Dashboard Showcase (Sample Rollout Dataset — Pure Canvas)
+The dashboard was developed through an iterative build-and-refine process. The initial version was delivered **five days ahead of the stated 10-day deadline**. Subsequent iterations incorporated manager feedback, a wireframe blueprint, revised layouts, bookmark-driven navigation and a dedicated mobile view.
 
-| Time View (`Area \| Time` Pill Toggle, `Penetration Potential`) | Area Comparison View (Target Overlap Bars & `Goal Status` KPIs) |
+**Technical case study:** [Telecom Penetration BI Case Study](docs/telecom_penetration_bi_case_study.md)  
+**Standalone DAX measures:** [Telecom Penetration DAX Suite](dax/telecom_penetration_measures.dax)
+
+### Dashboard showcase
+
+*Sample rollout dataset · anonymized report canvas*
+
+| Time view — Area / Time toggle and Penetration Potential | Area comparison — target overlap bars and Goal Status KPIs |
 | :---: | :---: |
 | ![Penetration Dashboard Time View](assets/00d_penetration_dashboard_time_view.png) | ![Penetration Dashboard Area View](assets/00e_penetration_dashboard_area_view.png) |
 
-| Time View (`Area` Slide Toggle, `Opportunity Index`) | Area Comparison View (`Time` Slide Toggle & `Goal Status` KPIs) |
+| Time view — Area slide toggle and Opportunity Index | Area comparison — Time slide toggle and Goal Status KPIs |
 | :---: | :---: |
 | ![Penetration Dashboard Time View](assets/00d_penetration_dashboard_time_view1.png) | ![Penetration Dashboard Area View](assets/00e_penetration_dashboard_area_view1.png) |
 
-### Approved UX Wireframe Blueprint (Designed Day 16, Approved Day 17)
+### UX design and report evolution
+
+**Approved UX wireframe blueprint** — designed on Day 16 and approved on Day 17.
+
 ![Approved Penetration Dashboard Wireframe](assets/00_penetration_dashboard_wireframe.png)
 
-### Original Telecom BI Penetration Dashboard Report Demo Version
-![Original Telecom BI Penetration Dashboard Report Demo Version ](assets/00_penetration_dashboard.png)
+**Original telecom BI penetration dashboard demo version**
 
-### Business Use Case — How It Helps Telecom Clients Make Faster Decisions
-Fiber/broadband operators invest heavily in laying network infrastructure ("passings"), yet capital sits idle until serviceable homes convert into paying data/voice subscribers. This dashboard turns raw SQL Server rollout tables into **four direct operational actions**:
-1. **Pinpointing Untapped Revenue (`Opportunity Index` & `Service Penetration Gap`):** Highlights areas with high `Serviceable Passings` but low `Active Data Services`, giving regional sales and marketing teams a ranked target list for acquisition campaigns without new capital expenditure.
-2. **Closing Target Shortfalls Early (`Goal Status`, `Goal Surplus/Shortfall`, Trend Icons ▲/●):** Surfaces `Under Goal`, `On Target`, and `Over Goal` areas alongside directional trend indicators (`Increasing ▲` / `Neutral ●`) so rollout managers intervene before quarterly targets slip.
-3. **Isolating Cabinet-Level Bottlenecks (`Area → Cabinet` Drill-Down):** Lets network operations drill from regional totals down to individual cabinets to distinguish construction delays (`Construction Passings` vs. `Serviceable Passings`) from commercial take-rate gaps (`Data/Voice Penetration %`).
-4. **Executive Self-Service Without Page Clutter (`Area | Time` Dynamic Toggles + Mobile View):** Lets leadership flip individual panels between geographic benchmarks and monthly momentum (`Year → Quarter → Month`)—including on smartphones via a dedicated mobile layout—eliminating manual Excel slicing.
+![Original Telecom BI Penetration Dashboard Report Demo Version](assets/00_penetration_dashboard.png)
 
-### Key Power BI Engineering Features Built
-| Feature | Verified Implementation |
+### Business problem and decision-support use cases
+
+Telecom and broadband operators invest in network infrastructure and serviceable passings, but the commercial opportunity is realised only when those passings convert into active subscribers. The dashboard organizes rollout and penetration measures into four decision-support views:
+
+1. **Identify untapped revenue opportunities.** Use `Opportunity Index` and `Service Penetration Gap` to highlight areas with high `Serviceable Passings` and comparatively low `Active Data Services`, helping regional sales and marketing teams prioritize acquisition opportunities without new capital expenditure.
+2. **Monitor target attainment.** Use `Goal Status`, `Goal Surplus/Shortfall` and directional trend indicators (`Increasing ▲` / `Neutral ●`) to distinguish `Under Goal`, `On Target` and `Over Goal` areas.
+3. **Investigate cabinet-level bottlenecks.** Drill from area-level summaries to individual cabinets, comparing `Construction Passings` with `Serviceable Passings` and reviewing `Data/Voice Penetration %` to distinguish rollout constraints from commercial take-rate gaps.
+4. **Enable flexible, mobile-friendly reporting.** Switch individual panels between geographic benchmarks and monthly trends (`Year → Quarter → Month`), with a dedicated smartphone layout designed to reduce reliance on manual Excel slicing.
+
+### Power BI engineering implementation
+
+| Capability | Implementation |
 |---|---|
-| **SQL Server → Star Schema ETL** | Live `SSMS` connection → Power Query transforms → `FactAreaPassingsPenetration` + `DimCabinetReference` + `DimPassingsGoal` (audited M:N & 1:N keys) |
-| **10 Bookmarks & 6 Dynamic Buttons** | `Dashboard 1` wires **6 independent `actionButton` controls** to 6 bookmark pairs so users flip *Serviceable*, *Penetration*, and *Gap* panels independently between **Area** (`clusteredBarChart`) and **Time** (`lineClusteredColumnComboChart`) views |
-| **Custom Image Toggle Switches** | `Dashboard 0` uses registered `Toggle_on` / `Toggle_off` image controls linked to `Area View 1` ↔ `Time view 1` bookmarks |
-| **Modern Button Slicer & Bullet Charts** | Baseline uses 2 custom **Bullet Chart** visuals for goal tracking; `Dashboard 2` upgrades filtering to Power BI's **`advancedSlicerVisual`** with custom accent bar, glow, and shape states |
-| **Dynamic Hover Tooltip Page** | `Tooltip_GoalStatus` displays `SWITCH()`-driven `Dynamic Goal Message` (`"Goal exceeded by X..."` / `"X passings needed..."`) on hover |
-| **Dedicated Mobile Layout** | Configured `Report/MobileState` converting slicers to compact `Dropdown` mode and tuning `preferredCategoryWidth` for bar and combo charts |
-| **Decision-Focused DAX Suite** | `TREATAS()` cross-grain target mapping, `Opportunity Index = [Serviceable Passings] - [Active Data Services]`, `Goal Surplus`, `Goal Shortfall`, and `Service Penetration Gap` |
+| **SQL Server to star-schema ETL** | Connected through SSMS, transformed data in Power Query, and modelled `FactAreaPassingsPenetration`, `DimCabinetReference` and `DimPassingsGoal`; audited many-to-many and one-to-many keys. |
+| **Bookmark-driven panel toggles** | Configured 10 bookmarks and 6 independent `actionButton` controls, allowing the Serviceable, Penetration and Gap panels to switch independently between Area (`clusteredBarChart`) and Time (`lineClusteredColumnComboChart`) views. |
+| **Custom image toggles** | Registered `Toggle_on` and `Toggle_off` image controls on `Dashboard 0`, linked to the `Area View 1` and `Time view 1` bookmarks. |
+| **Filtering and goal visuals** | Used two custom Bullet Chart visuals for goal tracking; the `Dashboard 2` iteration adopted Power BI's `advancedSlicerVisual` with custom accent-bar, glow and shape states. |
+| **Dynamic hover tooltip** | Built the `Tooltip_GoalStatus` report page with a `SWITCH()`-driven `Dynamic Goal Message`, communicating goal surplus or the number of passings still required. |
+| **Mobile report layout** | Configured `Report/MobileState`, converted slicers to compact Dropdown mode and tuned `preferredCategoryWidth` for bar and combo charts. |
+| **Decision-focused DAX** | Implemented `TREATAS()` for cross-grain target mapping and measures including `Opportunity Index`, `Goal Surplus`, `Goal Shortfall` and `Service Penetration Gap`. |
 
 ---
 
-## Workstream 2 — Power BI Custom Visuals Suite (TypeScript + D3.js v7)
+## Workstream 02 — Power BI Custom Visuals Suite
 
-Built using the official **Power BI Custom Visuals SDK (`pbiviz`)**. Detailed comparison & QA matrix: **[docs/custom_visuals_architecture_and_qa.md](docs/custom_visuals_architecture_and_qa.md)**.
+**Objective:** Extend Power BI's reporting and interaction capabilities by developing reusable custom visuals with the official Power BI Custom Visuals SDK (`pbiviz`), TypeScript and D3.js v7.
 
-| Visual | Path | Key Capabilities | Status |
+Managing more than 10 bookmarks for view toggles and encountering Deneb record limits helped motivate the development of three standalone custom visuals.
+
+**Architecture and QA documentation:** [Custom Visuals Architecture & QA](docs/custom_visuals_architecture_and_qa.md)
+
+### Custom visual portfolio
+
+| Visual | Source | Capabilities | Development status |
 |---|---|---|---|
-| **Toggle Button Slicer** | [visuals/toggle-button-slicer/](visuals/toggle-button-slicer/) | 2-Way / 3-Way (`ON` / `ALL DATA` / `OFF`), `powerbi-models` filtering, custom labels/shapes, page-navigation reset fix & cross-page filter context (~51 KB `visual.ts`) | Verified Superstore screenshots below |
-| **Bullet Chart** | [visuals/bullet-chart/](visuals/bullet-chart/) | Horizontal/vertical bars, comparison values, targets, variance target, states, custom Value Axis formatting (~20 KB `visual.ts`) | Clean SDK source |
-| **Multi-Mode Date Slicer** | [visuals/multi-mode-date-slicer/](visuals/multi-mode-date-slicer/) | 8 filter modes (`After`, `Before`, `Between`, `Relative Date/Time`, `List`, `Dropdown`, `Tiles`) supporting calculated columns & measures (~146 KB `visual.ts`) | R&D prototype |
+| **Toggle Button Slicer** | [Open source folder](visuals/toggle-button-slicer/) | 2-way and 3-way modes (`ON` / `ALL DATA` / `OFF`), `powerbi-models` filtering, configurable labels and shapes, page-navigation reset fix and cross-page filter context. The `visual.ts` source is approximately 51 KB. | Verified Superstore demonstration screenshots below |
+| **Bullet Chart** | [Open source folder](visuals/bullet-chart/) | Horizontal and vertical bars, comparison values, targets, variance targets, state handling and configurable Value Axis formatting. The `visual.ts` source is approximately 20 KB. | Clean SDK source |
+| **Multi-Mode Date Slicer** | [Open source folder](visuals/multi-mode-date-slicer/) | Eight filter modes: `After`, `Before`, `Between`, `Relative Date/Time`, `List`, `Dropdown` and `Tiles`; supports calculated columns and measures. The `visual.ts` source is approximately 146 KB. | R&D prototype |
 
-### Toggle Button Slicer — Live Demo Screenshots (Generic Superstore Data)
+### Toggle Button Slicer — interactive demonstrations
 
-| Single-Click Multi-State Filtering | Coordinated Multi-Toggle Response |
+*Generic Superstore sample data*
+
+| Single-click multi-state filtering | Coordinated multi-toggle response |
 | :---: | :---: |
 | ![Single Click Toggle Filtering](assets/01_toggle_single_click_filtering.png) | ![Coordinated Visual Response](assets/02_toggle_multi_filter_response.png) |
 
-| 2-Way / 3-Way Modes & Value Mapping | Appearance & Custom Display Text Controls |
+| 2-way / 3-way modes and value mapping | Appearance and custom display-text controls |
 | :---: | :---: |
 | ![2-Way and 3-Way Modes](assets/03_toggle_2way_3way_modes.png) | ![Appearance Customization](assets/04_toggle_appearance_customization.png) |
 
-#### Cross-Page Sync Slicers Filter Context
+**Cross-page Sync Slicers filter context**
+
 ![Cross-Page Filter Sync](assets/05_toggle_cross_page_sync.png)
 
-### Bullet Chart & Multi-Mode Date Slicer — Demo Screenshots (Generic Superstore Data)
+### Bullet Chart and Multi-Mode Date Slicer demonstrations
 
-| Bullet Chart (Targets & Variance Bands) | Multi-Mode Date Slicer (8 Filter Modes) |
+| Bullet Chart — targets and variance bands | Multi-Mode Date Slicer — filter modes |
 | :---: | :---: |
 | ![Bullet Chart Demo](assets/06_bullet_chart_demo.png) | ![Multi-Mode Date Slicer Demo](assets/07_multi_mode_date_slicer_demo.png) |
 
-#### Multi-Visual Cross-Filtering (Custom Date Slicer + Toggle Button Slicer)
+**Multi-visual cross-filtering:** Custom Date Slicer + Toggle Button Slicer
+
 ![Slicer and Toggle Cross-Filtering](assets/08_slicer_and_toggle_crossfilter_demo.png)
 
 ---
 
-## Repository Structure
+## Repository structure
 
 ```text
 PowerBI-Custom-Visuals-and-Telecom-BI/
@@ -121,24 +156,40 @@ PowerBI-Custom-Visuals-and-Telecom-BI/
 
 ---
 
-## Local Build & Packaging (`pbiviz`)
+## Build and package custom visuals
 
-To compile any custom visual locally into a `.pbiviz` package:
+Each custom visual can be compiled locally into a `.pbiviz` package using the Power BI Visuals tooling.
 
 ```bash
-cd visuals/toggle-button-slicer   # or bullet-chart / multi-mode-date-slicer
+# Choose a visual project
+cd visuals/toggle-button-slicer
+# Alternatives: visuals/bullet-chart or visuals/multi-mode-date-slicer
+
 npm install
 npm run lint
 npx pbiviz package
 ```
 
-Import the compiled file from `dist/` inside Power BI Desktop (**Visualizations → `...` → Import a visual from a file**).
+After packaging, import the generated file from the visual project's `dist/` directory in Power BI Desktop:
+
+**Visualizations → `...` → Import a visual from a file**
+
+Repeat the process from the relevant directory to package either of the other custom visuals.
 
 ---
 
-## Limitations, Scope & NDA Hygiene
+## Scope, constraints and NDA hygiene
 
-- **Client Dashboard NDA:** Client branding and the raw `.pbix` file are excluded; screenshots are cropped strictly to the sample rollout canvas and paired with anonymized schema/DAX documentation.
-- **Cross-Page Toggle UI State:** Filter *context* persists across pages via Sync Slicers; automatic UI toggle *visual state* sync across pages remains a documented future enhancement due to Power BI custom visual sandbox limits.
-- **Multi-Mode Slicer Prototype:** Sandboxed iframe rendering restricted external dropdown overlays and required iterative debugging against cross-visual filter conflicts.
-- **Attribution:** **Harshad Malgonde** — Business Intelligence & Custom Visual R&D Intern, AAITCS Pvt. Ltd. (9 June – 8 August 2025).
+- **Client confidentiality:** Client branding and the original `.pbix` file are excluded. Dashboard screenshots are cropped to the sample rollout report canvas and supported by anonymized schema and DAX documentation.
+- **Cross-page toggle state:** Filter context persists across pages through Sync Slicers. Automatic synchronization of the custom toggle's UI state across pages remains a documented future enhancement because of Power BI custom visual sandbox constraints.
+- **Multi-Mode Date Slicer prototype:** Sandboxed iframe rendering restricted external dropdown overlays and required iterative debugging of cross-visual filter conflicts.
+- **Demo-data separation:** Telecom dashboard screenshots use a sample/simulated rollout dataset; custom-visual screenshots use generic Superstore sample data.
+- **Deployment boundary:** This repository demonstrates development, documentation and sample-data behaviour. It does not claim production deployment or external-client use of the dashboard or custom visuals.
+
+---
+
+## Author
+
+**Harshad Malgonde**  
+Business Intelligence & Custom Visual R&D Intern — AAITCS Pvt. Ltd.  
+Pune, Maharashtra, India · 9 June – 8 August 2025
