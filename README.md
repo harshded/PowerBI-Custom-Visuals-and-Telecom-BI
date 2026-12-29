@@ -10,6 +10,14 @@
 
 ---
 
+## Executive Impact & Contribution Highlights
+
+- **Developed** three production-grade Power BI custom visuals in **TypeScript + D3.js** (Bullet Chart, Multi-Mode Date Slicer, and Toggle Button Slicer) to overcome native Power BI interactivity limits for enterprise telecom reporting.
+- **Designed** an anonymized Executive Telecom Penetration & Fiber-Rollout BI case study featuring dynamic bookmark navigation, multi-market KPI slicing, and drill-through variance tracking that helped client stakeholders prioritize under-penetrated territories.
+- **Published** a zero-dependency **D3.js v7 GitHub Pages interactive showcase** (`docs/index.html`) allowing hiring managers to test all three custom visuals live in the browser while strictly honoring client NDA boundaries.
+
+---
+
 ## Project at a glance
 
 This repository documents **one connected BI engineering journey** across two complementary workstreams: enterprise dashboard engineering and custom visual R&D.
@@ -29,7 +37,7 @@ This repository documents **one connected BI engineering journey** across two co
 
 ## Live Interactive Showcase (GitHub Pages)
 
-- **Showcase URL :** [`https://harshded.github.io/PowerBI-Custom-Visuals-and-Telecom-BI`]('https://harshded.github.io/PowerBI-Custom-Visuals-and-Telecom-BI')
+- **Showcase URL :** [https://harshded.github.io/PowerBI-Custom-Visuals-and-Telecom-BI]('https://harshded.github.io/PowerBI-Custom-Visuals-and-Telecom-BI')
 - **Source file:** [`docs/index.html`](docs/index.html) (self-contained HTML5 + CSS + D3.js v7 interactive showcase covering the 2-Way/3-Way Toggle Button Slicer, Bullet Chart, 6-mode Multi-Mode Date Slicer, and Telecom BI `Area | Time` UX replica)
 - **Enable GitHub Pages:** In the GitHub repository, open **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
 - **Local preview:**
